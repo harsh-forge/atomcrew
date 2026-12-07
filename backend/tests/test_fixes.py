@@ -778,11 +778,16 @@ def test_83_worker_and_router_fall_back_to_the_next_model(client, make_user):
     from app.ai.agents.supervisor import build_supervisor_graph
     from app.ai.llm_wrapper import FallbackLLMWrapper
     from app.main import app
+    from app.providers import Candidate, GroqProvider, ResilientChat
     down_router, ok_router = _Down(), ScriptedChatModel(script=[route("research_agent"), route("FINISH")])
     down_worker, ok_worker = _Down(), ScriptedChatModel(script=["answered by the backup model"])
-    router = down_router.with_fallbacks([ok_router])
+
+    def chain(down, ok):  # the provider layer's fallback (SPEC-P0.5a) over two scripted models
+        groq = GroqProvider("k")
+        return ResilientChat([Candidate(groq, "primary"), Candidate(groq, "backup")], _runnables=[down, ok])
+
     app.state.graph = build_supervisor_graph(
-        MemorySaver(), llm=router, worker_llm=FallbackLLMWrapper(down_worker, fallbacks=[ok_worker]))
+        MemorySaver(), llm=chain(down_router, ok_router), worker_llm=FallbackLLMWrapper(chain(down_worker, ok_worker)))
     user = make_user()
     res = chat(client, user, "hello")
     assert res.json()["reply"] == "answered by the backup model"
@@ -792,14 +797,15 @@ def test_83_worker_and_router_fall_back_to_the_next_model(client, make_user):
 def test_83_fallback_chain_is_built_from_config(monkeypatch):
     from app.ai import llm
     from app.core import config
+    monkeypatch.setattr(config, "LLM_PROVIDERS", ["groq"])
+    monkeypatch.setattr(config, "GROQ_API_KEY", "k")
     monkeypatch.setattr(config, "GROQ_MODEL", "primary-model")
     monkeypatch.setattr(config, "GROQ_FALLBACK_MODELS", ["primary-model", "backup-a", "backup-b"])
-    primary, fallbacks = llm.chat_models()
-    assert primary.model_name == "primary-model" and [f.model_name for f in fallbacks] == ["backup-a", "backup-b"]
-    assert primary.max_retries == 1  # fail over fast when backups exist
+    worker = llm.get_worker_llm().inner_model
+    assert [c.key for c in worker.candidates] == ["groq:primary-model", "groq:backup-a", "groq:backup-b"]
+    assert all(m.max_retries == 0 for m in worker.runnables)  # the provider layer owns retries (D-17)
     monkeypatch.setattr(config, "GROQ_FALLBACK_MODELS", [])
-    primary, fallbacks = llm.chat_models()
-    assert fallbacks == [] and primary.max_retries == 5
+    assert [c.key for c in llm.get_json_llm().candidates] == ["groq:primary-model"]
 
 
 # ------------------------------------------------------------ #84 observability

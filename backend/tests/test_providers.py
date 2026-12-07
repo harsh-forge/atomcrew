@@ -158,7 +158,7 @@ def test_groq_per_minute_limit_is_transient_and_header_wins():
     (401, "Invalid API Key", ErrorKind.AUTH),
     (400, "The model `x` has been decommissioned (model_decommissioned)", ErrorKind.UNAVAILABLE),
     (404, "The model `x` does not exist", ErrorKind.UNAVAILABLE),
-    (400, "Failed to call a function (tool_use_failed)", ErrorKind.REQUEST),
+    (400, "Failed to call a function (tool_use_failed)", ErrorKind.TOOL_CALL),
     (503, "Service Unavailable", ErrorKind.TRANSIENT),
 ])
 def test_groq_other_errors(status, message, kind):
@@ -289,7 +289,7 @@ def test_long_retry_after_moves_on_instead_of_sleeping():
 
 
 def test_request_error_moves_on_without_touching_breaker():
-    g, o, cg, co = groq_and_ollama([groq_error(400, "tool_use_failed")] * 5, ["o"] * 5)
+    g, o, cg, co = groq_and_ollama([groq_error(400, "context length exceeded")] * 5, ["o"] * 5)
     chat, sleeps, _, breaker = make_chat(cg, co)
     for _ in range(5):
         assert chat.invoke("q").content == "o"
@@ -468,3 +468,42 @@ def test_openai_and_anthropic_clients_send_no_sampling_params():
 
     # Groq keeps its deterministic temperature
     assert OpenAICompatProvider("http://x/v1", "k").chat_model("m").temperature == 0.0
+
+
+# ---------------------------------------------------------------- rejected tool calls (SPEC-P0.5a)
+
+TOOL_USE_FAILED = ("Error code: 400 - {'error': {'message': 'tool call validation failed: attempted to call tool "
+                   "'calculator Kurd' which was not in request.tools', 'type': 'invalid_request_error', "
+                   "'code': 'tool_use_failed'}}")
+
+
+@pytest.mark.parametrize("message", [TOOL_USE_FAILED, "Error code: 400 - tool call validation failed: missing 'query'"])
+def test_groq_rejected_tool_call_is_its_own_kind(message):
+    assert GroqProvider("k").classify(groq_error(400, message)).kind is ErrorKind.TOOL_CALL
+
+
+def test_groq_other_bad_request_is_still_a_request_error():
+    assert GroqProvider("k").classify(groq_error(400, "Error code: 400 - context length exceeded")).kind \
+        is ErrorKind.REQUEST
+
+
+def test_rejected_tool_call_retries_the_same_model_then_succeeds():
+    g, o, cg, co = groq_and_ollama([groq_error(400, TOOL_USE_FAILED), "fixed"])
+    chat, sleeps, notices, _ = make_chat(cg, co)
+    assert chat.invoke("hi").content == "fixed"
+    assert g.models["gpt-oss-20b"].calls == 2 and o.models["llama3.2"].calls == 0
+    assert notices == [] and sleeps == [0]
+
+
+def test_rejected_tool_call_three_times_moves_on_and_spares_the_breaker():
+    g, o, cg, co = groq_and_ollama([groq_error(400, TOOL_USE_FAILED)] * 6, ["from ollama"] * 2)
+    chat, _, notices, breaker = make_chat(cg, co)
+    assert chat.invoke("hi").content == "from ollama"
+    assert chat.invoke("hi").content == "from ollama"
+    assert g.models["gpt-oss-20b"].calls == 6 and len(notices) == 2
+    assert breaker.available(cg.key)  # a sloppy tool call is not an outage
+
+
+def test_anthropic_has_no_json_mode():
+    assert AnthropicProvider("k").supports_json_mode is False
+    assert GroqProvider("k").supports_json_mode is True and OllamaProvider().supports_json_mode is True

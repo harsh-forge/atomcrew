@@ -170,6 +170,7 @@ async def main(only: str | None, delay: float, run: str | None = None, pin_prima
         return 2
     if pin_primary:
         config.GROQ_FALLBACK_MODELS = []  # every answer must come from GROQ_MODEL; no silent hand-over
+        config.LLM_PROVIDERS = ["groq"]  # ...and no hand-over to another provider either (SPEC-P0.5a)
     cases = json.loads((HERE / "golden.json").read_text(encoding="utf-8"))
     if only:
         cases = [c for c in cases if only in c["id"] or only in c["category"]]

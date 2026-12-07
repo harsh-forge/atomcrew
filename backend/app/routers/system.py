@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import func, select
 
+from app.ai import model_providers
 from app.ai.tools.google_auth import is_connected
 from app.core import config
 from app.core.deps import CurrentUser, get_current_user
@@ -92,7 +93,7 @@ async def metrics(days: int = 7, user: CurrentUser = Depends(get_current_user)):
 
 @router.get("/status")
 async def system_status(request: Request, user: CurrentUser = Depends(get_current_user)):
-    llm_ok = bool(config.GROQ_API_KEY) and getattr(request.app.state, "graph", None) is not None
+    llm_ok = model_providers.available() and getattr(request.app.state, "graph", None) is not None
     google = await run_in_threadpool(is_connected, user.id)
     google_detail = "Connected" if google else ("Click 'Connect Google'" if oauth_configured() else "OAuth not configured")
     memory_ok, memory_detail = memory_status(postgres.PGVECTOR_AVAILABLE)

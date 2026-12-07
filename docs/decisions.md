@@ -525,3 +525,15 @@ does not), reads as "A" for AtomCrew, and stays clear at 16 px. Rejected for loo
 elliptical orbits (React), a ring with a centre dot and a dot in its gap (Ionic), dots on a broken ring (Ubuntu), a
 hexagon outline (Chainlink), scanner corners round a dot (Google Lens). The drawing is original, made from plain
 shapes; a trademark image search (WIPO, USPTO, IP India) is still the owner's before the public launch.
+## D-58 Agents run on the provider layer; a rejected tool call is retried, not a service failure (2026-12-07)
+**Decision:** every agent model call (router, workers, `ask_json`, `stream_text`) goes through `ResilientChat`
+(`app/ai/model_providers.py`): providers in `LLM_PROVIDERS` order (default `groq,openai,anthropic,ollama`), each used
+only with its key and a model (`OPENAI_MODEL`, `ANTHROPIC_MODEL`, `OLLAMA_CHAT_MODEL` default empty, so the default
+setup is Groq only, as before), one process-wide circuit breaker. Groq's HTTP 400 "tool call validation failed" is a
+new `ErrorKind.TOOL_CALL`: retried on the same model at once (max 3 attempts), then the next candidate, and never
+counted by the breaker. "Is there a model" checks use `model_providers.available()` instead of `GROQ_API_KEY`.
+Vision stays a direct Groq model. SPEC-P0.5a.
+**Why:** the 8 new P0.2 failures were all such rejections: the model wrote a bad call and a new sample usually works,
+but the service is fine, so opening the breaker (D-27) would wrongly skip a healthy model for every user. Alternatives
+rejected: treating it as `TRANSIENT` (backoff waits and breaker counts for a non-outage), as `REQUEST` (gives up on the
+model after one bad sample), a provider order hard-coded per agent (one setting is simpler to explain).

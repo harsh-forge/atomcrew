@@ -1,4 +1,7 @@
-"""Single place that builds chat models and the per-turn prompt context."""
+"""Single place that builds chat models and the per-turn prompt context.
+
+Agent model calls go through the provider layer (`model_providers.resilient`, SPEC-P0.5a): providers in the
+configured order with retries, backoff and a circuit breaker. `get_llm` (a direct Groq model) is left for vision."""
 import json
 from collections.abc import Iterator
 from datetime import datetime
@@ -25,28 +28,22 @@ def get_llm(model: str | None = None, **overrides) -> ChatGroq:
     return ChatGroq(**params)
 
 
-def chat_models() -> tuple[ChatGroq, list[ChatGroq]]:
-    """(primary, fallbacks). With fallbacks configured, each model retries less so a failing
-    model hands over in seconds instead of sitting through long retry back-offs."""
-    names = [m for m in config.GROQ_FALLBACK_MODELS if m != config.GROQ_MODEL]
-    retries = 1 if names else 5
-    return get_llm(max_retries=retries), [get_llm(model=m, max_retries=retries) for m in names]
+def _chat(json_mode: bool = False) -> Runnable:
+    """The resilient chat model (one seam, so tests can swap it)."""
+    from app.ai.model_providers import resilient
+
+    return resilient(json_mode=json_mode)
 
 
 def get_json_llm() -> Runnable:
-    """The model in JSON mode, with the same fallback chain as the workers."""
-    primary, fallbacks = chat_models()
-    fmt = {"type": "json_object"}
-    bound = primary.bind(response_format=fmt)
-    return bound.with_fallbacks([f.bind(response_format=fmt) for f in fallbacks]) if fallbacks else bound
+    """JSON mode on every provider that supports it, same order and rules as the workers."""
+    return _chat(json_mode=True)
 
 
 def stream_text(system: str, user: str) -> Iterator[str]:
-    """One plain-text call outside the agents, streamed (Morning Brief, SPEC-P6.5): the primary model with the same
-    fallbacks as the workers (a fallback only helps before the first chunk). Blocking iterator."""
-    primary, fallbacks = chat_models()
-    model = primary.with_fallbacks(fallbacks) if fallbacks else primary
-    for chunk in model.stream([SystemMessage(content=system), HumanMessage(content=user)]):
+    """One plain-text call outside the agents, streamed (Morning Brief, SPEC-P6.5), on the resilient chat model
+    (a fallback only helps before the first chunk). Blocking iterator."""
+    for chunk in _chat().stream([SystemMessage(content=system), HumanMessage(content=user)]):
         if chunk.content:
             yield str(chunk.content)
 
@@ -64,11 +61,11 @@ def ask_json(system: str, user: str) -> Any:
 
 
 def get_worker_llm():
-    """Worker model: native tool calls, text-JSON tool-call recovery, and model fallback."""
+    """Worker model: native tool calls and text-JSON tool-call recovery on the resilient chat model (which does
+    the provider / model fallback)."""
     from app.ai.llm_wrapper import FallbackLLMWrapper
 
-    primary, fallbacks = chat_models()
-    return FallbackLLMWrapper(primary, fallbacks=fallbacks)
+    return FallbackLLMWrapper(_chat())
 
 
 VISION_MAX_RETRIES = 2      # someone is waiting on "Reading <file>…": fail in seconds, not minutes of 429 back-off

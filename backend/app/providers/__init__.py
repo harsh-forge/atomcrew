@@ -1,7 +1,6 @@
 """LLM providers behind one interface, with fallback, backoff and a circuit breaker (vision §4.3, D-17).
 
-Not wired into the agents yet: `app/ai/llm.py` still builds Groq models directly. Wiring happens after the
-`create_agent` migration, followed by an eval run.
+Wired into the agents by `app/ai/model_providers.py` (SPEC-P0.5a, D-56); this package imports nothing from `app`.
 """
 from .anthropic import AnthropicProvider
 from .base import (

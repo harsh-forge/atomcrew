@@ -214,7 +214,7 @@ def test_stream_text_yields_the_model_chunks(monkeypatch):
             yield from (AIMessageChunk(content="Hi "), AIMessageChunk(content=""), AIMessageChunk(content="there"))
 
     model = Model()
-    monkeypatch.setattr(llm, "chat_models", lambda: (model, []))
+    monkeypatch.setattr(llm, "_chat", lambda json_mode=False: model)
     assert list(llm.stream_text("sys", "user")) == ["Hi ", "there"]
     assert [m.content for m in model.messages] == ["sys", "user"]
 

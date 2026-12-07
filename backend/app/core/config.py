@@ -79,6 +79,14 @@ GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
 # Each must support tool calling + JSON mode. Vision has no fallback (needs an image-capable model).
 GROQ_FALLBACK_MODELS = [m.strip() for m in os.getenv(
     "GROQ_FALLBACK_MODELS", "openai/gpt-oss-20b,openai/gpt-oss-120b").split(",") if m.strip()]
+# Providers the agents use, in order (SPEC-P0.5a): each only with its key and a model. Comma separated.
+LLM_PROVIDERS = [p.strip().lower() for p in os.getenv("LLM_PROVIDERS", "groq,openai,anthropic,ollama").split(",")
+                 if p.strip()]
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "")          # empty: OpenAI is not used for chat
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+ANTHROPIC_MODEL = os.getenv("ANTHROPIC_MODEL", "")    # empty: Anthropic is not used for chat
+OLLAMA_CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "")  # e.g. a local model with tool calling; empty: unused
 TAVILY_API_KEY = os.getenv("TAVILY_API_KEY")
 
 # --- Storage ---

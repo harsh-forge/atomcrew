@@ -16,6 +16,9 @@ GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 
 # "Rate limit reached for model `x` in organization `y` service tier `on_demand` on tokens per day (TPD): ..."
 _LIMIT_RE = re.compile(r"on ((?:tokens|requests) per (?:minute|day)) \((TPM|RPM|TPD|RPD)\)", re.IGNORECASE)
+# Groq checks the model's tool call against the request's tools and answers 400 when the name is garbled or a required
+# argument is missing. The model wrote it; a new attempt usually succeeds (SPEC-P0.5a).
+_TOOL_CALL_REJECTED = ("tool_use_failed", "tool call validation failed")
 
 
 class GroqProvider(OpenAICompatProvider):
@@ -42,6 +45,8 @@ class GroqProvider(OpenAICompatProvider):
                 limit = f"{m.group(1).lower()} ({m.group(2).upper()})"
                 daily = m.group(2).upper() in ("TPD", "RPD")
                 return ErrorInfo(ErrorKind.DAILY_LIMIT if daily else ErrorKind.TRANSIENT, retry_after_from(exc), limit)
+        if status_code_of(exc) == 400 and any(marker in text for marker in _TOOL_CALL_REJECTED):
+            return ErrorInfo(ErrorKind.TOOL_CALL)
         if "model_decommissioned" in text or "decommissioned" in text.lower():
             return ErrorInfo(ErrorKind.UNAVAILABLE)  # a retired model never comes back
         return classify_common(exc)

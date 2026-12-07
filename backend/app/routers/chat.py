@@ -25,6 +25,7 @@ from langgraph.types import Command
 from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 
+from app.ai import model_providers
 from app.ai.agents.supervisor import ALL_MEMBERS
 from app.core import brand, config
 from app.core.deps import CurrentUser, get_current_user
@@ -33,6 +34,7 @@ from app.core.pricing import call_cost, usage_parts
 from app.core.ratelimit import count_message, limit_chat, record_turn
 from app.db.models import ChatThread, EpisodicLog, _utcnow
 from app.db.postgres import AsyncSessionLocal, log_episodic_event
+from app.providers import AllProvidersFailed
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1", tags=["Chat"])
@@ -127,8 +129,9 @@ def _key_parts(key: str) -> tuple[str, str]:
 def get_graph(request: Request):
     graph = getattr(request.app.state, "graph", None)
     if graph is None:
-        detail = ("The AI model is not configured: set GROQ_API_KEY in the backend environment and restart it."
-                  if not config.GROQ_API_KEY else
+        detail = ("The AI model is not configured: set GROQ_API_KEY (or another provider in LLM_PROVIDERS, "
+                  "see docs/CONFIGURATION.md) in the backend environment and restart it."
+                  if not model_providers.available() else
                   "The agent engine failed to start. Check the backend logs.")
         raise HTTPException(status_code=503, detail=detail)
     return graph
@@ -216,6 +219,9 @@ def final_reply(messages: list[BaseMessage]) -> str:
 
 def friendly_error(error: Exception) -> str:
     text = str(error)
+    if isinstance(error, AllProvidersFailed):
+        return ("⚠️ No AI model could answer right now (every configured provider failed or is cooling down). "
+                "Please try again in a minute.")
     if "Rate limit reached" in text or "rate_limit_exceeded" in text:
         return "⚠️ Groq rate limit reached for this model. Please wait a moment and try again."
     if "tool call validation failed" in text or "tool_use_failed" in text:

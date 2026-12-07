@@ -153,10 +153,13 @@ def _extensions(app: FastAPI):
 
 def _build_graph(saver, extensions=None):
     """The supervisor graph, or None (chat endpoints then answer 503 with a clear reason)."""
-    if not config.GROQ_API_KEY:
-        # Without a key every message would wait through the client's retries and then fail
+    from app.ai import model_providers
+
+    if not model_providers.available():
+        # Without a model every message would wait through the client's retries and then fail
         # with a vague error. Answer 503 with a clear reason instead (see routers/chat.get_graph).
-        logger.warning("GROQ_API_KEY is not set: chat is disabled until it is configured.")
+        logger.warning("No AI model is configured (GROQ_API_KEY, or another provider in LLM_PROVIDERS): "
+                       "chat is disabled until one is.")
         return None
     try:
         from app.ai.agents.supervisor import build_supervisor_graph

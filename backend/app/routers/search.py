@@ -14,7 +14,6 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.core import config
 from app.core.deps import CurrentUser, get_current_user
 from app.core.search_understanding import SearchUnderstanding
 from app.platform import Unsupported
@@ -53,10 +52,11 @@ class OpenBody(BaseModel):
 
 @lru_cache(maxsize=1)
 def get_understanding() -> SearchUnderstanding:
-    """Rules always; the model only with a Groq key (a key change needs a restart, like every model setting)."""
+    """Rules always; the model only when a JSON-mode provider is configured (a change needs a restart)."""
+    from app.ai import model_providers
     from app.ai.llm import ask_json
 
-    return SearchUnderstanding(ask_json if config.GROQ_API_KEY else None)
+    return SearchUnderstanding(ask_json if model_providers.available(json_mode=True) else None)
 
 
 def _wanted_exts(ext: str | None, exts: str | None) -> list[str]:

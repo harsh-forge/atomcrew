@@ -34,8 +34,10 @@ class ErrorKind(StrEnum):
     QUOTA = "quota"              # out of credit / over the spend limit: never retried, breaker opens (no reset time)
     UNAVAILABLE = "unavailable"  # cannot reach the service (e.g. Ollama not running): next candidate
     AUTH = "auth"                # bad or missing key: next candidate
-    REQUEST = "request"          # this request was rejected (bad tool call, context too long): next candidate,
+    REQUEST = "request"          # this request was rejected (context too long, bad input): next candidate,
                                  # but the model is healthy, so the breaker is not touched
+    TOOL_CALL = "tool_call"      # the model wrote a malformed tool call: retry the same model at once (a new
+                                 # sample usually works), then next candidate; breaker untouched like REQUEST
 
 
 @dataclass(frozen=True)
@@ -113,6 +115,7 @@ class Provider(ABC):
 
     name: str = "provider"
     label: str = "Provider"  # shown to users in limit messages
+    supports_json_mode: bool = True  # accepts response_format={"type": "json_object"}
 
     @abstractmethod
     def chat_model(self, model: str, **overrides: Any) -> BaseChatModel:
@@ -182,7 +185,7 @@ class CircuitBreaker:
 
     def record_failure(self, key: str, info: ErrorInfo) -> None:
         st = self._state(key)
-        if info.kind is ErrorKind.REQUEST:
+        if info.kind in (ErrorKind.REQUEST, ErrorKind.TOOL_CALL):
             if st.half_open:  # the service answered, so it is up again
                 self.record_success(key)
             return
@@ -312,6 +315,9 @@ class ResilientChat(Runnable):
         """Classifies and records the error; sets run.retry_delay when this candidate should be retried."""
         run.last = exc
         info = c.provider.classify(exc)
+        if info.kind is ErrorKind.TOOL_CALL and attempt < MAX_ATTEMPTS:
+            run.retry_delay = 0.0
+            return
         if info.kind is ErrorKind.TRANSIENT and attempt < MAX_ATTEMPTS:
             delay = backoff_delay(attempt, info.retry_after)
             if delay <= BACKOFF_CAP:

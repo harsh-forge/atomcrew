@@ -86,12 +86,13 @@ class FallbackBoundModel(Runnable):
 
 
 class FallbackLLMWrapper(Runnable):
-    """Without bound tools there is nothing to fall back to, so plain invoke() never rewrites."""
+    """Recovers tool calls a model wrote as text JSON. Model / provider fallback is not done here: the wrapped model
+    is a `ResilientChat` (SPEC-P0.5a). Without bound tools there is nothing to recover, so plain invoke() never
+    rewrites."""
 
-    def __init__(self, model: BaseChatModel, fallbacks: list[BaseChatModel] | None = None, **kwargs):
+    def __init__(self, model: BaseChatModel | Runnable, **kwargs):
         super().__init__(**kwargs)
         self.inner_model = model
-        self.fallbacks = list(fallbacks or [])
 
     def invoke(self, *args, **kwargs):
         return self.inner_model.invoke(*args, **kwargs)
@@ -101,16 +102,12 @@ class FallbackLLMWrapper(Runnable):
 
     def bind_tools(self, tools, **kwargs):
         tools = list(tools)
-        bound = self.inner_model.bind_tools(tools, **kwargs)
-        if self.fallbacks:
-            # Any error from the primary (retired model, rate limit, outage) moves on to the next model
-            bound = bound.with_fallbacks([f.bind_tools(tools, **kwargs) for f in self.fallbacks])
-        return FallbackBoundModel(bound, tool_names(tools))
+        return FallbackBoundModel(self.inner_model.bind_tools(tools, **kwargs), tool_names(tools))
 
     def with_structured_output(self, *args, **kwargs):
         return self.inner_model.with_structured_output(*args, **kwargs)
 
     def __getattr__(self, name: str) -> Any:
-        if name in {"inner_model", "fallbacks"}:
+        if name == "inner_model":
             raise AttributeError(name)
         return getattr(self.inner_model, name)

@@ -4,7 +4,7 @@ Code: `backend/app/ai/`. Graph built by `build_supervisor_graph()` in `agents/su
 
 ## Supervisor (router)
 
-- Model: `get_router_llm()` — `GROQ_MODEL` in JSON mode with the `GROQ_FALLBACK_MODELS` chain (`with_fallbacks`); must answer `{"next": "<worker>|FINISH"}`.
+- Model: `get_router_llm()` — `ResilientChat` in JSON mode over `LLM_PROVIDERS` (Groq: `GROQ_MODEL` then `GROQ_FALLBACK_MODELS`; D-56); must answer `{"next": "<worker>|FINISH"}`.
 - Input: system prompt + current date (`now_context()`) + `_router_view(messages)` — a plain-text transcript
   (user messages and `[worker_name] answer` lines; tool calls and results removed), limited by `context_window()`.
 - Safety rails, applied after the model answers:

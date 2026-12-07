@@ -45,6 +45,7 @@ def _reset_wait(exc: BaseException, now: datetime | None = None) -> float | None
 class AnthropicProvider(Provider):
     name = "anthropic"
     label = "Anthropic"
+    supports_json_mode = False  # no response_format: JSON-mode calls skip Anthropic
 
     def __init__(self, api_key: str | None, *, base_url: str | None = None, timeout: float = 120.0,
                  max_tokens: int = 16000):

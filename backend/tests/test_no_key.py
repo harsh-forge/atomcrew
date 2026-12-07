@@ -43,6 +43,7 @@ def test_app_starts_and_keyless_features_work_without_an_llm_key(tmp_path):
     env.update({
         "GROQ_API_KEY": "",  # explicitly empty: wins over any backend/.env value
         "TAVILY_API_KEY": "",
+        "OPENAI_API_KEY": "", "ANTHROPIC_API_KEY": "", "OLLAMA_CHAT_MODEL": "",  # no other provider either
         "DATABASE_URL": f"sqlite:///{(tmp_path / 'nokey.db').as_posix()}",
         "NEON_DATABASE_URL": "",
         "CHECKPOINTER": "memory",
