@@ -15,8 +15,8 @@ progress · ✅ done (commit) · ⏸ blocked. *Mig*: adds an Alembic revision (o
 | P0.2 | Finish the `create_agent` "after" eval (39/45 left, pinned `qwen/qwen3.8-27b`, no fallback); record result | — | `backend/evals/results/` | ∥ (Groq quota) | | 🔵 |
 | P0.3 | SQLite tuning for the app DB: WAL, `busy_timeout`, `synchronous=NORMAL`, `foreign_keys`; checkpoint DB same pragmas; `PRAGMA optimize` on shutdown; before/after timing | — | `backend/app/db/postgres.py`, `backend/app/ai/checkpointer.py`, tests | ∥ | | ✅ |
 | P0.4 | `NOTICE` + `docs/REFERENCES.md` (OpenJarvis modules to port, licenses verified) | — | `NOTICE`, `docs/REFERENCES.md` | ∥ | | ✅ |
-| P0.5a | Wire `app/providers` into the agents (`llm.py` → `ResilientChat`; provider order in config; tool-call rejections retried, D-56) + eval | P0.2 | `backend/app/ai/llm.py`, `backend/app/ai/model_providers.py`, `backend/app/providers/`, config | | | 🔵 |
-| P0.5b | Session-only demo key (D-30, D-57, SPEC-P0.5b) | P0.5a | `backend/app/ai/model_providers.py`, `app/core/session_key.py`, chat router, web `ChatPanel` | | | ✅ |
+| P0.5a | Wire `app/providers` into the agents (`llm.py` → `ResilientChat`; provider order in config; tool-call rejections retried, D-56) + eval | P0.2 | `backend/app/ai/llm.py`, `backend/app/ai/model_providers.py`, `backend/app/providers/`, config | | | ⏸ owner: eval p05a 43/45, `calc-percent` below baseline (c41905e, 975e389) |
+| P0.5b | Session-only demo key (D-30, D-57, SPEC-P0.5b) | P0.5a | `backend/app/ai/model_providers.py`, `app/core/session_key.py`, chat router, web `ChatPanel` | | | ✅ 519b6b1 |
 | P0.6 | Refresh non-LLM backend deps to latest stable (FastAPI, SQLAlchemy, Alembic, pydantic, uvicorn, …) + frontend deps; full tests | — | `backend/requirements*.txt`, `frontend/package*.json` | ∥ | | ✅ 4b31ebb |
 | P0.7 | Refresh the LangChain/LangGraph stack to latest; pinned before/after eval must not regress | P0.2, P0.5 | `backend/requirements.txt`, agent code fixes | | | ⬜ |
 
