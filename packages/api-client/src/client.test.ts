@@ -1,4 +1,4 @@
-import { ApiError, apiBase, createApiClient, readSse } from './index'
+import { ApiError, apiBase, createApiClient, readSse, SESSION_KEY_HEADER } from './index'
 import type { StreamEvent } from './types'
 
 function fakeFetch(responses: Response[]) {
@@ -183,6 +183,21 @@ describe('createApiClient', () => {
       thread_id: 'thread',
       attachments: [{ name: 'cat.png', stored_file: 'abc.png' }],
     })
+  })
+
+  it('sends the session key on chat stream and approve only, and only when one is set', async () => {
+    let key: string | null = 'gsk_visitor'
+    const done = () => new Response(streamOf('data: {"type":"done","reply":"ok"}\n\n'), { status: 200 })
+    const { calls, fetchImpl } = fakeFetch([done(), json(200, { status: 'resumed' }), json(200, { threads: [] }), done()])
+    const client = createApiClient({ baseUrl: () => 'http://h', token: () => 't', sessionKey: () => key, fetch: fetchImpl })
+    await client.chat.stream('thread', 'hello', () => {})
+    await client.chat.approve('thread', 'CONFIRM')
+    await client.chat.threads()
+    key = null
+    await client.chat.stream('thread', 'hello', () => {})
+    const sent = calls.map((c) => new Headers(c.init?.headers).get(SESSION_KEY_HEADER))
+    expect(sent).toEqual(['gsk_visitor', 'gsk_visitor', null, null])
+    expect(new Headers(calls[0]?.init?.headers).get('Authorization')).toBe('Bearer t')
   })
 })
 

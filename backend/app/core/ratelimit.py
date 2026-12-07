@@ -2,7 +2,8 @@
 
 - Per-minute limits use an in-memory sliding window (one process; see DEPLOYMENT.md).
   Chat/upload limits are keyed by user id, auth limits by client IP (brute-force guard).
-- The daily message quota is stored in Postgres (`usage_daily`), so it survives restarts.
+- The daily message quota is stored in Postgres (`usage_daily`), so it survives restarts. A request that brings
+  the visitor's own Groq key (SPEC-P0.5b) does not count against it: the visitor pays for it.
 Every limit answers 429 with a Retry-After header and a message saying when to try again.
 """
 import asyncio
@@ -16,6 +17,7 @@ from sqlalchemy import select
 
 from app.core import config
 from app.core.deps import CurrentUser, get_current_user
+from app.core.session_key import session_groq_key
 from app.db.models import UsageDaily
 from app.db.postgres import AsyncSessionLocal
 
@@ -103,10 +105,12 @@ async def limit_upload(user: CurrentUser = Depends(get_current_user)) -> Current
     return user
 
 
-async def count_message(user: CurrentUser = Depends(limit_chat)) -> CurrentUser:
-    """Per-minute limit, then the daily quota: counts one message or answers 429."""
+async def count_message(user: CurrentUser = Depends(limit_chat),
+                        own_key: str | None = Depends(session_groq_key)) -> CurrentUser:
+    """Per-minute limit, then the daily quota (unless the visitor brought their own key): counts one message or
+    answers 429."""
     quota = config.DAILY_MESSAGE_QUOTA
-    if quota <= 0 or not AsyncSessionLocal:
+    if quota <= 0 or own_key or not AsyncSessionLocal:
         return user
     day = utc_day()
     async with _quota_locks[user.id]:
@@ -180,4 +184,5 @@ async def usage_today(user_id: str) -> dict:
         "tokens_today": tokens,
         "chat_per_minute": config.RATE_LIMIT_CHAT_PER_MINUTE,
         "resets_in_seconds": seconds_until_utc_midnight(),
+        "session_keys": config.SESSION_KEYS_ENABLED,
     }

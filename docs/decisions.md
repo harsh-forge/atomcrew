@@ -537,3 +537,18 @@ Vision stays a direct Groq model. SPEC-P0.5a.
 but the service is fine, so opening the breaker (D-27) would wrongly skip a healthy model for every user. Alternatives
 rejected: treating it as `TRANSIENT` (backoff waits and breaker counts for a non-outage), as `REQUEST` (gives up on the
 model after one bad sample), a provider order hard-coded per agent (one setting is simpler to explain).
+
+## D-59 Session-only key: Groq only, a header, a ContextVar, its own breaker, no daily quota (2026-12-07)
+**Decision:** D-30's session-only key is a Groq key (`gsk_…`) sent in `X-Groq-Session-Key` on `/chat`, `/chat/stream`
+and `/chat/approve`, off unless `SESSION_KEYS_ENABLED=true` and always off in desktop mode. The router sets it in a
+`ContextVar` for the turn (`model_providers.use_session_key`, which also turns LangSmith tracing off); the agents'
+model (`SessionAwareChat`, built once at graph build) then answers each call on a per-call `ResilientChat` over the
+visitor's key only (`GROQ_MODEL` + fallbacks) with its own breaker. Such requests skip the daily message quota (the
+per-minute limit stays). The browser keeps the key in a JS variable only (not localStorage / sessionStorage).
+Vision, Morning Brief, mail triage and search understanding keep the server key. SPEC-P0.5b.
+**Why:** the graph is built once, so the key must be picked at call time, and a `ContextVar` never reaches
+`RunnableConfig` or a checkpoint. Its own breaker: one visitor's wrong or exhausted key must not make every other
+visitor skip the shared model (D-27). No quota: the visitor pays. Groq only: the demo runs on Groq, and other
+providers would also need a model choice. Alternatives rejected: the key in the request body or `configurable`
+(would be checkpointed), a graph per request (slow, and builds tools again), sessionStorage (survives reloads and
+is readable by any script on the page for longer than needed).

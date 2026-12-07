@@ -32,6 +32,7 @@ from app.core.deps import CurrentUser, get_current_user
 from app.core.hitl import classify_approval
 from app.core.pricing import call_cost, usage_parts
 from app.core.ratelimit import count_message, limit_chat, record_turn
+from app.core.session_key import session_groq_key
 from app.db.models import ChatThread, EpisodicLog, _utcnow
 from app.db.postgres import AsyncSessionLocal, log_episodic_event
 from app.providers import AllProvidersFailed
@@ -237,6 +238,17 @@ def friendly_error(error: Exception) -> str:
     if name in {"APIConnectionError", "APITimeoutError"} or "Connection error" in text:
         return "⚠️ Could not reach the AI provider. Check the server's internet connection and try again."
     return "⚠️ Something went wrong while processing your request. Please try again."
+
+
+REJECTED_SESSION_KEY = ("⚠️ Groq did not accept your key. Check it, or forget it to go back to the shared "
+                        "daily allowance.")
+
+
+def turn_error(error: Exception, own_key: str | None) -> str:
+    """The chat text for a failed turn; a refused personal key gets its own message (SPEC-P0.5b)."""
+    if own_key and model_providers.rejected_session_key(error):
+        return REJECTED_SESSION_KEY
+    return friendly_error(error)
 
 
 async def audit_decisions(user, thread_id, interrupts, decide, feedback=None):
@@ -467,7 +479,7 @@ async def resolve_input(graph, cfg, user, thread_id, message, attachments=None):
 
 @router.post("/chat")
 async def chat_endpoint(request: ChatRequest, user: CurrentUser = Depends(count_message),
-                        graph=Depends(get_graph)):
+                        graph=Depends(get_graph), own_key: str | None = Depends(session_groq_key)):
     cfg = graph_config(user, request.thread_id)
     key = session_key(user, request.thread_id)
 
@@ -478,7 +490,8 @@ async def chat_endpoint(request: ChatRequest, user: CurrentUser = Depends(count_
             await touch_thread(user, request.thread_id, request.message)
             if early:
                 return early
-            return await run_turn(graph, cfg, graph_input, key)
+            with model_providers.use_session_key(own_key):
+                return await run_turn(graph, cfg, graph_input, key)
 
     try:
         return await run_detached(work())
@@ -487,12 +500,12 @@ async def chat_endpoint(request: ChatRequest, user: CurrentUser = Depends(count_
     except Exception as e:
         logger.exception("Chat error")
         _spawn(record_turn(user.id, request.thread_id, "error"))
-        return {"reply": friendly_error(e), "error": True}
+        return {"reply": turn_error(e, own_key), "error": True}
 
 
 @router.post("/chat/approve")
 async def approve_hitl(request: ApproveRequest, user: CurrentUser = Depends(limit_chat),
-                       graph=Depends(get_graph)):
+                       graph=Depends(get_graph), own_key: str | None = Depends(session_groq_key)):
     """Confirms, rejects, or edits the action(s) waiting for approval.
 
     CONFIRM / REJECT apply to every pending action. EDIT applies `updated_args` to the action
@@ -527,10 +540,11 @@ async def approve_hitl(request: ApproveRequest, user: CurrentUser = Depends(limi
             await audit_decisions(user, request.thread_id, interrupts, decide, feedback=request.feedback_message)
             await touch_thread(user, request.thread_id)
             try:
-                return await run_turn(graph, cfg, resume_command(interrupts, decide), key)
+                with model_providers.use_session_key(own_key):
+                    return await run_turn(graph, cfg, resume_command(interrupts, decide), key)
             except Exception as e:
                 logger.exception("Approve error")
-                raise HTTPException(status_code=500, detail=friendly_error(e)) from e
+                raise HTTPException(status_code=500, detail=turn_error(e, own_key)) from e
 
     try:
         result = await run_detached(work())
@@ -545,7 +559,7 @@ async def approve_hitl(request: ApproveRequest, user: CurrentUser = Depends(limi
 
 @router.post("/chat/stream")
 async def chat_stream_endpoint(request: ChatRequest, user: CurrentUser = Depends(count_message),
-                               graph=Depends(get_graph)):
+                               graph=Depends(get_graph), own_key: str | None = Depends(session_groq_key)):
     """Streams execution events over Server-Sent Events:
     thinking, route, tool_start, tool_end, token, hitl_pause, done, error."""
     cfg = graph_config(user, request.thread_id)
@@ -569,14 +583,15 @@ async def chat_stream_endpoint(request: ChatRequest, user: CurrentUser = Depends
                     await queue.put(_pause_event(early))
                     return
                 await queue.put({"type": "thinking", "content": "Analyzing query and planning multi-agent steps..."})
-                async for event in iter_events(graph, cfg, graph_input, key):
-                    await queue.put(event)
+                with model_providers.use_session_key(own_key):
+                    async for event in iter_events(graph, cfg, graph_input, key):
+                        await queue.put(event)
         except ThreadBusy:
             await queue.put({"type": "error", "content": BUSY_DETAIL})
         except Exception as e:
             logger.exception("Stream error")
             _spawn(record_turn(user.id, request.thread_id, "error"))
-            await queue.put({"type": "error", "content": friendly_error(e)})
+            await queue.put({"type": "error", "content": turn_error(e, own_key)})
         finally:
             await queue.put(None)
 

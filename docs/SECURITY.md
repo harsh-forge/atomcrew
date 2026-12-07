@@ -150,6 +150,14 @@ Insights page (`turn_metrics`) stores numbers only (latency, tokens, models, out
 each user has a daily message quota stored in Postgres. Model tokens are counted per user per day (`usage_daily`).
 Per-minute windows are in memory (one process) — behind several instances use a shared store (Redis).
 
+## Session-only keys (shared demo)
+
+`SESSION_KEYS_ENABLED=true` (never in desktop mode) lets a visitor send their own Groq key in `X-Groq-Session-Key`
+with chat requests (SPEC-P0.5b, D-57). It lives in a `ContextVar` for that turn only: never in the body,
+`RunnableConfig`, checkpoints, the audit log, metrics or logs, and LangSmith tracing is off for the turn. A malformed
+value is refused without being echoed. The visitor's calls use their own circuit breaker, so a bad key cannot make
+the shared model look down for everyone. The browser keeps it in memory only (gone on reload).
+
 ## Uploads and vision
 
 `analyze_image` accepts only a bare file name and resolves it inside `UPLOAD_DIR/<user_id>/`; traversal and

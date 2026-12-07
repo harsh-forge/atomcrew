@@ -2,6 +2,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import type { StreamEvent, Usage } from 'api-client'
 import type { ChatService } from 'chat-ui'
 
+import { setSessionKey } from '../../lib/sessionKey'
 import { ChatPanel } from './ChatPanel'
 
 function fakeChat(history: { role: 'user' | 'agent'; content: string }[] = []): ChatService {
@@ -20,12 +21,13 @@ function fakeChat(history: { role: 'user' | 'agent'; content: string }[] = []): 
   } as unknown as ChatService
 }
 
-const usage = (messagesToday: number): Usage => ({
+const usage = (messagesToday: number, sessionKeys = false): Usage => ({
   messages_today: messagesToday,
   daily_message_quota: 20,
   tokens_today: 1200,
   chat_per_minute: 6,
   resets_in_seconds: 3700,
+  session_keys: sessionKeys,
 })
 
 function renderPanel(chat: ChatService, quota: Usage | null = usage(3)) {
@@ -33,6 +35,8 @@ function renderPanel(chat: ChatService, quota: Usage | null = usage(3)) {
 }
 
 describe('ChatPanel', () => {
+  afterEach(() => setSessionKey(null))
+
   it('shows the stored conversation through the shared chat components', async () => {
     renderPanel(fakeChat([{ role: 'user', content: 'earlier question' }, { role: 'agent', content: '**bold** answer' }]))
     expect(await screen.findByText('earlier question')).toBeInTheDocument()
@@ -58,6 +62,23 @@ describe('ChatPanel', () => {
     expect(screen.queryByRole('textbox', { name: 'Message' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: /latest AI agent news/ })).toBeDisabled()
     expect(screen.getByRole('link', { name: /Install/ })).toHaveAttribute('target', '_blank')
+    expect(screen.queryByLabelText(/own Groq key/)).not.toBeInTheDocument()
+  })
+
+  it('lets an out-of-quota visitor chat on their own key, in memory only, until they forget it', async () => {
+    renderPanel(fakeChat(), usage(20, true))
+    const field = await screen.findByLabelText(/own Groq key/)
+    const useKey = screen.getByRole('button', { name: 'Use my key' })
+    fireEvent.change(field, { target: { value: 'sk-not-groq' } })
+    expect(useKey).toBeDisabled()
+    fireEvent.change(field, { target: { value: 'gsk_visitor_key_123' } })
+    fireEvent.click(useKey)
+    expect(await screen.findByRole('textbox', { name: 'Message' })).toBeInTheDocument()
+    expect(screen.getByText(/Using your Groq key/)).toBeInTheDocument()
+    expect(screen.queryByText('20 of 20 messages today')).not.toBeInTheDocument()
+    expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain('gsk_visitor_key_123')
+    fireEvent.click(screen.getByRole('button', { name: 'Forget it' }))
+    expect(await screen.findByText(/used all 20 messages for today/)).toBeInTheDocument()
   })
 
   it('shows a backend failure as an alert', async () => {

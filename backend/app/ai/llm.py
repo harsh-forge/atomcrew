@@ -29,10 +29,10 @@ def get_llm(model: str | None = None, **overrides) -> ChatGroq:
 
 
 def _chat(json_mode: bool = False) -> Runnable:
-    """The resilient chat model (one seam, so tests can swap it)."""
-    from app.ai.model_providers import resilient
+    """The resilient chat model, on the visitor's key inside `use_session_key` (one seam, so tests can swap it)."""
+    from app.ai.model_providers import chat
 
-    return resilient(json_mode=json_mode)
+    return chat(json_mode=json_mode)
 
 
 def get_json_llm() -> Runnable:

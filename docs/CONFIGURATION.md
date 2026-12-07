@@ -40,6 +40,7 @@ Template: `backend/.env.example`.
 | `RATE_LIMIT_UPLOAD_PER_MINUTE` | `5` | | Per user: `/upload`. `0` disables |
 | `RATE_LIMIT_AUTH_PER_MINUTE` | `10` | | Per client IP: `/auth/login`, `/auth/register` (brute-force guard). `0` disables |
 | `DAILY_MESSAGE_QUOTA` | `200` | | Messages per user per UTC day (stored in `usage_daily`). `0` disables |
+| `SESSION_KEYS_ENABLED` | `false` | | Shared demo: a visitor may paste their own Groq key; it goes with each chat request in `X-Groq-Session-Key`, skips the daily quota and is never stored, logged or traced (SPEC-P0.5b). Always off in desktop mode |
 | `TRUST_PROXY_HEADERS` | `false` | | Read the client IP from `X-Forwarded-For`. Enable only behind a reverse proxy you control, or clients can spoof their IP |
 | `CLAUDE_CODE_DIR` | `~/.claude/projects` | | Claude Code session logs for the AI usage tracker. Read **only in desktop mode**, and only usage fields (model, tokens, time, session id, project path), never prompts or code (D-6) |
 | `USAGE_BUDGET_WEEKLY_USD` | `0` | | Weekly AI spending budget per user, in API-equivalent USD (`/usage/summary`, `atomcrew usage`): warning at 80%, over at 100%. `0` = no budget |

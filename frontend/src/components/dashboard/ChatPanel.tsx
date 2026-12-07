@@ -1,13 +1,15 @@
 /** The web chat column (SPEC-P1.2b): the shared chat session and components from `chat-ui`, plus what only the
- *  shared demo has: suggestions, the daily-quota counter and the out-of-quota banner. */
+ *  shared demo has: suggestions, the daily-quota counter, the out-of-quota banner and the visitor's own key
+ *  (SPEC-P0.5b). */
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { Bot, CalendarDays, CloudSun, Download, Hourglass, Mail, MessageSquarePlus, Search, Trash2 } from 'lucide-react'
+import { Bot, CalendarDays, CloudSun, Download, Hourglass, KeyRound, Mail, MessageSquarePlus, Search, Trash2 } from 'lucide-react'
 import type { Usage } from 'api-client'
 import { ApprovalCard, type ChatService, ChatMessage, Composer, Typing, useChatSession } from 'chat-ui'
 import { BRAND } from 'shared/brand'
-import { btn, focusRing } from 'shared/ui'
+import { btn, focusRing, input as inputStyle } from 'shared/ui'
 import { INSTALL_URL } from '../../env'
+import { GROQ_KEY_PREFIX, setSessionKey, useSessionKey } from '../../lib/sessionKey'
 
 const SUGGESTIONS = [
   { icon: <Mail size={15} />, text: 'Summarise my unread emails from today' },
@@ -40,6 +42,7 @@ export function ChatPanel({ chat, threadId, onNewThread, onActivity, onBusyChang
   const session = useChatSession({ chat, threadId, onActivity })
   const { messages, pending, status, busy } = session
   const [input, setInput] = useState('')
+  const ownKey = useSessionKey()
   const listRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -62,8 +65,9 @@ export function ChatPanel({ chat, threadId, onNewThread, onActivity, onBusyChang
   }
 
   const empty = messages.length === 0 && !pending
-  // Out of today's messages: the composer is replaced by a banner (approvals don't count, so they still work)
-  const outOfQuota = isOutOfQuota(usage)
+  // Out of today's messages: the composer is replaced by a banner (approvals don't count, so they still work).
+  // The visitor's own key is not counted against the quota.
+  const outOfQuota = isOutOfQuota(usage) && !ownKey
 
   return (
     <section className="flex flex-1 min-h-0 flex-col rounded-xl border border-line bg-surface shadow-sm overflow-hidden">
@@ -115,7 +119,7 @@ export function ChatPanel({ chat, threadId, onNewThread, onActivity, onBusyChang
             />
             <div className="mt-1.5 flex items-center justify-between gap-3 px-1 text-[11px] text-fg-subtle">
               <p className="hidden sm:block">Enter to send · Shift + Enter for a new line · PDFs and images go to long-term memory</p>
-              {usage && usage.daily_message_quota > 0 && <QuotaCounter usage={usage} />}
+              {ownKey ? <OwnKeyNote /> : usage && usage.daily_message_quota > 0 && <QuotaCounter usage={usage} />}
             </div>
           </div>
         </div>
@@ -195,7 +199,58 @@ function QuotaBanner({ usage, hasPending }: { usage: Usage; hasPending: boolean 
           <Download size={16} aria-hidden="true" />
           Install {BRAND.name}: free, no daily limit, with your own key
         </a>
+        {usage.session_keys && <SessionKeyForm />}
       </div>
     </div>
+  )
+}
+
+/** Out of quota on the shared demo: keep chatting on your own Groq key, in this tab only. */
+function SessionKeyForm() {
+  const [value, setValue] = useState('')
+  const looksLikeKey = value.trim().startsWith(GROQ_KEY_PREFIX)
+  return (
+    <form
+      className="mt-3 border-t border-warning/25 pt-3"
+      onSubmit={(e) => {
+        e.preventDefault()
+        if (looksLikeKey) setSessionKey(value)
+      }}
+    >
+      <label htmlFor="session-key" className="block text-sm text-fg-muted">
+        Or keep chatting now on your own Groq key. It stays in this tab, goes only with your messages and is never
+        stored.
+      </label>
+      <div className="mt-2 flex gap-2">
+        <input
+          id="session-key"
+          type="password"
+          autoComplete="off"
+          spellCheck={false}
+          placeholder={`${GROQ_KEY_PREFIX}…`}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          className={inputStyle}
+        />
+        <button type="submit" disabled={!looksLikeKey} className={`${btn.secondary} shrink-0`}>
+          <KeyRound size={16} aria-hidden="true" />
+          Use my key
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** Shown under the composer while the visitor's own key answers. */
+function OwnKeyNote() {
+  return (
+    <p className="flex shrink-0 items-center gap-1.5">
+      <KeyRound size={12} aria-hidden="true" />
+      Using your Groq key in this tab
+      <span aria-hidden="true">·</span>
+      <button type="button" onClick={() => setSessionKey(null)} className={`underline hover:text-fg ${focusRing}`}>
+        Forget it
+      </button>
+    </p>
   )
 }

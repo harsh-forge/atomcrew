@@ -37,6 +37,11 @@ Responses (`200`; `409` if a previous request for this thread is still running):
 ```
 If the thread is paused, `message` is treated as the approval answer ("yes" / "no" / unclear → re-ask).
 
+Optional header `X-Groq-Session-Key: gsk_…` (shared demo, `SESSION_KEYS_ENABLED`; also on `/chat/stream` and
+`/chat/approve`): the turn runs on the visitor's own Groq key, is not counted against the daily quota and is not
+traced. `400` when the value is not a Groq key or the server has the feature off (the key is never echoed). A key
+Groq refuses ends the turn with "Groq did not accept your key…" (SPEC-P0.5b).
+
 ### `POST /chat/stream` — Server-Sent Events
 Same body. `409` before streaming if the thread is busy. Response `text/event-stream`, one JSON object per `data:` line.
 The run continues (and is checkpointed) even if the client disconnects.
@@ -82,7 +87,8 @@ Per-minute limits (sliding window, per user; auth per client IP) and a per-user 
 them returns `429 {detail}` with a `Retry-After` header (seconds). Configure in [CONFIGURATION.md](CONFIGURATION.md).
 
 ## Usage — `GET /system/usage`
-`{messages_today, daily_message_quota, tokens_today, chat_per_minute, resets_in_seconds}` for the caller (UTC day).
+`{messages_today, daily_message_quota, tokens_today, chat_per_minute, resets_in_seconds, session_keys}` for the caller
+(UTC day); `session_keys`: the server accepts `X-Groq-Session-Key`.
 
 ## Metrics — `GET /system/metrics?days=7`
 The caller's activity for the Insights page (1–90 days): `{days: [{date, turns, tokens, cost_usd, avg_latency_ms}],

@@ -18,7 +18,8 @@ import {
 } from './services'
 
 export { ApiError, errorMessage } from './errors'
-export type { ClientConfig, Http } from './http'
+export type { ClientConfig, ExtraHeaders, Http } from './http'
+export { SESSION_KEY_HEADER } from './services'
 export { createHttp } from './http'
 export { readSse } from './sse'
 export * from './types'
@@ -28,7 +29,7 @@ export function createApiClient(config: ClientConfig) {
   return {
     http,
     auth: createAuthService(http),
-    chat: createChatService(http),
+    chat: createChatService(http, config.sessionKey),
     system: createSystemService(http),
     integrations: createIntegrationsService(http),
     settings: createSettingsService(http),

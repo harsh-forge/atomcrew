@@ -80,6 +80,8 @@ export interface Usage {
   tokens_today: number
   chat_per_minute: number
   resets_in_seconds: number
+  /** The server accepts a visitor's own Groq key (shared demo, SPEC-P0.5b). */
+  session_keys: boolean
 }
 
 export interface Metrics {

@@ -131,6 +131,8 @@ RATE_LIMIT_CHAT_PER_MINUTE = _int("RATE_LIMIT_CHAT_PER_MINUTE", 20)      # per u
 RATE_LIMIT_UPLOAD_PER_MINUTE = _int("RATE_LIMIT_UPLOAD_PER_MINUTE", 5)   # per user
 RATE_LIMIT_AUTH_PER_MINUTE = _int("RATE_LIMIT_AUTH_PER_MINUTE", 10)      # per client IP: login, register
 DAILY_MESSAGE_QUOTA = _int("DAILY_MESSAGE_QUOTA", 200)                   # per user per UTC day
+# Shared demo: a visitor may chat on their own Groq key, past the daily quota (SPEC-P0.5b). Never in desktop mode.
+SESSION_KEYS_ENABLED = not DESKTOP and _bool("SESSION_KEYS_ENABLED", False)
 # Only behind a reverse proxy you control: take the client IP from X-Forwarded-For
 TRUST_PROXY_HEADERS = _bool("TRUST_PROXY_HEADERS", False)
 

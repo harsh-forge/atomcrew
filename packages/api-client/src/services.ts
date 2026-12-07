@@ -1,4 +1,4 @@
-import type { Http } from './http'
+import type { ExtraHeaders, Http } from './http'
 import { readSse } from './sse'
 import type {
   ChatAttachment,
@@ -56,7 +56,14 @@ export function createAuthService(http: Http) {
   }
 }
 
-export function createChatService(http: Http) {
+/** Header carrying the visitor's own Groq key (SPEC-P0.5b); the backend reads it on chat requests only. */
+export const SESSION_KEY_HEADER = 'X-Groq-Session-Key'
+
+export function createChatService(http: Http, sessionKey: () => string | null = () => null) {
+  const keyHeaders = (): ExtraHeaders => {
+    const key = sessionKey()
+    return key ? { [SESSION_KEY_HEADER]: key } : {}
+  }
   return {
     threads: () => http.get<{ threads: ThreadSummary[] }>('/chat/threads'),
     renameThread: (threadId: string, title: string) =>
@@ -70,13 +77,17 @@ export function createChatService(http: Http) {
       action: ApprovalAction,
       options: { updatedArgs?: Record<string, unknown>; interruptId?: string; interruptIds?: string[] } = {},
     ) =>
-      http.post<ChatReply & { status: string }>('/chat/approve', {
-        thread_id: threadId,
-        action,
-        updated_args: options.updatedArgs,
-        interrupt_id: options.interruptId,
-        interrupt_ids: options.interruptIds,
-      }),
+      http.post<ChatReply & { status: string }>(
+        '/chat/approve',
+        {
+          thread_id: threadId,
+          action,
+          updated_args: options.updatedArgs,
+          interrupt_id: options.interruptId,
+          interrupt_ids: options.interruptIds,
+        },
+        keyHeaders(),
+      ),
     logs: (threadId: string) => http.get<{ logs: LogEntry[] }>(`/logs/${threadId}`),
     upload: (file: File) => {
       const form = new FormData()
@@ -92,7 +103,7 @@ export function createChatService(http: Http) {
       attachments: ChatAttachment[] = [],
     ): Promise<void> {
       const body = { message, thread_id: threadId, ...(attachments.length ? { attachments } : {}) }
-      const response = await http.send('POST', '/chat/stream', body)
+      const response = await http.send('POST', '/chat/stream', body, keyHeaders())
       if (!response.body) throw new Error('The server sent no stream')
       await readSse<StreamEvent>(response.body, onEvent)
     },

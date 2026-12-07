@@ -3,17 +3,28 @@
 `app/providers` stays free of app imports (it is published on its own later); this module is the only glue. Every
 agent model call goes through `resilient()`: providers in `LLM_PROVIDERS` order, each only when it has its key and a
 model, with one process-wide circuit breaker so a provider that is down is skipped by every agent at once.
+
+A visitor of the shared demo may bring their own Groq key for their requests (SPEC-P0.5b, D-30, D-57):
+`use_session_key` sets it for the current task only, and `chat()` then answers on that key alone.
 """
 from __future__ import annotations
 
+import dataclasses
 import logging
-from collections.abc import Callable
+from collections.abc import AsyncIterator, Callable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
+from typing import Any
+
+from langchain_core.runnables import Runnable, RunnableConfig
 
 from app.providers import (
+    AllProvidersFailed,
     AnthropicProvider,
     Candidate,
     CircuitBreaker,
+    ErrorKind,
     GroqProvider,
     Notice,
     OllamaProvider,
@@ -115,10 +126,106 @@ def _log_notice(notice: Notice) -> None:
     logger.warning("Model hand-over: %s", notice_message(notice))
 
 
+def _resilient_over(found: list[Candidate], breaker: CircuitBreaker, *, json_mode: bool) -> ResilientChat:
+    chat = ResilientChat(found, breaker=breaker, on_notice=_log_notice)
+    return chat.bind(response_format=JSON_MODE) if json_mode else chat
+
+
 def resilient(*, json_mode: bool = False, settings: ProviderSettings | None = None) -> ResilientChat:
-    """The chat model every agent call uses. Raises `NoProviderConfigured` when nothing can answer."""
+    """The server's chat model. Raises `NoProviderConfigured` when nothing can answer."""
     found = candidates(settings or ProviderSettings.from_config(), json_mode=json_mode)
     if not found:
         raise NoProviderConfigured()
-    chat = ResilientChat(found, breaker=_breaker, on_notice=_log_notice)
-    return chat.bind(response_format=JSON_MODE) if json_mode else chat
+    return _resilient_over(found, _breaker, json_mode=json_mode)
+
+
+# ---------------------------------------------------------------- session-only key (SPEC-P0.5b)
+
+# Per task: asyncio copies it into each task, and LangChain's executor into the worker threads of a graph run.
+# Never put in RunnableConfig, so it can never reach a checkpoint.
+_session_key: ContextVar[str | None] = ContextVar("session_groq_key", default=None)
+
+
+@contextmanager
+def use_session_key(key: str | None) -> Iterator[None]:
+    """Runs the block's model calls on the visitor's Groq key, with LangSmith tracing off (D-19). `None` changes
+    nothing, so callers need no branch."""
+    if key is None:
+        yield
+        return
+    import langsmith
+
+    token = _session_key.set(key)
+    try:
+        with langsmith.tracing_context(enabled=False):
+            yield
+    finally:
+        _session_key.reset(token)
+
+
+def session_chat(key: str, *, json_mode: bool = False, settings: ProviderSettings | None = None) -> ResilientChat:
+    """The visitor's key only (GROQ_MODEL + fallbacks), with its own breaker: a bad or exhausted personal key must
+    not open the breaker that every other visitor shares."""
+    base = settings or ProviderSettings.from_config()
+    found = candidates(dataclasses.replace(base, order=("groq",), groq_key=key), json_mode=json_mode)
+    if not found:
+        raise NoProviderConfigured()
+    return _resilient_over(found, CircuitBreaker(), json_mode=json_mode)
+
+
+Derivation = Callable[[Runnable], Runnable]
+
+
+class SessionAwareChat(Runnable):
+    """The server chat, or, inside `use_session_key`, a per-call chat on the visitor's key. Bindings (tools, JSON
+    mode, structured output) are recorded at graph build time and replayed on the per-call chat."""
+
+    def __init__(self, server: Runnable, *, json_mode: bool, derivations: tuple[Derivation, ...] = ()):
+        self.server = server
+        self.json_mode = json_mode
+        self.derivations = derivations
+
+    def _derive(self, fn: Derivation) -> SessionAwareChat:
+        return SessionAwareChat(fn(self.server), json_mode=self.json_mode, derivations=(*self.derivations, fn))
+
+    def bind_tools(self, tools: Any, **kwargs: Any) -> SessionAwareChat:
+        return self._derive(lambda r: r.bind_tools(tools, **kwargs))
+
+    def bind(self, **kwargs: Any) -> SessionAwareChat:
+        return self._derive(lambda r: r.bind(**kwargs))
+
+    def with_structured_output(self, schema: Any, **kwargs: Any) -> SessionAwareChat:
+        return self._derive(lambda r: r.with_structured_output(schema, **kwargs))
+
+    def target(self) -> Runnable:
+        key = _session_key.get()
+        if key is None:
+            return self.server
+        chat: Runnable = session_chat(key, json_mode=self.json_mode)
+        for fn in self.derivations:
+            chat = fn(chat)
+        return chat
+
+    def invoke(self, input: Any, config: RunnableConfig | None = None, **kwargs: Any) -> Any:
+        return self.target().invoke(input, config, **kwargs)
+
+    async def ainvoke(self, input: Any, config: RunnableConfig | None = None, **kwargs: Any) -> Any:
+        return await self.target().ainvoke(input, config, **kwargs)
+
+    def stream(self, input: Any, config: RunnableConfig | None = None, **kwargs: Any) -> Iterator[Any]:
+        yield from self.target().stream(input, config, **kwargs)
+
+    async def astream(self, input: Any, config: RunnableConfig | None = None, **kwargs: Any) -> AsyncIterator[Any]:
+        async for chunk in self.target().astream(input, config, **kwargs):
+            yield chunk
+
+
+def chat(*, json_mode: bool = False) -> SessionAwareChat:
+    """The chat model every agent call uses (server key, or the visitor's inside `use_session_key`)."""
+    return SessionAwareChat(resilient(json_mode=json_mode), json_mode=json_mode)
+
+
+def rejected_session_key(error: BaseException) -> bool:
+    """Every candidate refused the key (401): with a session key that means the visitor's key is wrong."""
+    return (isinstance(error, AllProvidersFailed) and bool(error.notices)
+            and all(n.info.kind is ErrorKind.AUTH for n in error.notices))
