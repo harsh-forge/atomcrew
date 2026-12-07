@@ -552,3 +552,13 @@ visitor skip the shared model (D-27). No quota: the visitor pays. Groq only: the
 providers would also need a model choice. Alternatives rejected: the key in the request body or `configurable`
 (would be checkpointed), a graph per request (slow, and builds tools again), sessionStorage (survives reloads and
 is readable by any script on the page for longer than needed).
+
+## D-58 LangChain / LangGraph on the newest releases; the D-34 hold on langchain-anthropic ends (2026-12-07)
+**Decision:** P0.7 moves the whole stack to the newest stable releases (langchain 1.5.2, langchain-core 1.9.2,
+langgraph 1.2.25, langchain-groq 1.2.1, langchain-openai 1.8.7, langchain-anthropic 1.9.0, the checkpoint savers to
+their newest), which also brings the groq SDK 1.x and the openai SDK 3.x. Holds that stay: `pgvector` 0.3.6
+(`langchain-postgres` 0.0.19 needs `<0.4`) and `numpy` 2.4.6 (D-43). It counts as done only when the pinned eval
+`p07` does not regress against `p05a` (same code, old stack), case by case and raw. SPEC-P0.7.
+**Why:** D-34 held `langchain-anthropic` back only to keep the eval baseline valid until the agents were measured on
+the provider layer (P0.5). With `p05a` recorded, the upgrade can be measured against it, which is the D-34 /
+FINAL_PLAN §12 rule 8 condition.

@@ -23,8 +23,8 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
 - **Substring approval parsing approved "no, don't do it".** Whole words, negatives win (`classify_approval`).
 - **`create_agent`: recovered text tool calls need `"type": "tool_call"`.** Assigning `tool_calls` directly skips
   LangChain's validator and the new tool node rejects the call (D-38).
-- **`create_agent` has its own 9,999 recursion limit**; it does not override our `RECURSION_LIMIT` (verified), but
-  check again after any LangGraph upgrade.
+- **`create_agent` has its own 9,999 recursion limit**; it does not override our `RECURSION_LIMIT`. Checked by
+  `test_agents.py::test_the_apps_recursion_limit_caps_a_looping_worker` (P0.7, langgraph 1.2.25).
 - **Interrupts inside a worker only resume if the worker is a direct subgraph node** of the supervisor.
 - **A duplicate resume executed side effects twice** → one run per thread (`thread_guard`, 409) and runs detached
   from the HTTP connection.
@@ -32,8 +32,12 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
 ## Providers and evals
 - **Groq free tier: 200k tokens/day per model, rolling 24 h.** Evals stop with exit 3 at the limit; re-run the same
   command next day. Compare runs only per case and per model (pinned primary, no fallback).
-- **`langchain-anthropic` newer than 1.7.9 upgrades `langchain-core`** and invalidates the eval baseline (D-34).
-  Upgrade the stack only in P0.7 with evals.
+- **Obsolete (P0.7, D-58):** ~~`langchain-anthropic` newer than 1.7.9 upgrades `langchain-core`~~; the stack is on
+  the newest releases now. Upgrade it again only with a pinned before/after eval (D-34).
+- **`pip install -r requirements.txt` over an existing venv keeps old transitive packages** that still satisfy the
+  ranges: after the P0.7 bump the venv kept the groq SDK 0.37 and openai 2.54, while a fresh install (CI, the frozen
+  sidecar) gets groq 1.x and openai 3.x. Test a dependency bump in a fresh venv or with
+  `--upgrade --upgrade-strategy eager`.
 - **Current Claude models and OpenAI reasoning models reject `temperature`.** Providers send no sampling params
   (`temperature=None` = send none). Groq keeps 0.
 - **OpenAI `insufficient_quota` is "out of credit", not a daily limit** → `ErrorKind.QUOTA`, never retried.

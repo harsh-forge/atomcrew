@@ -2,13 +2,15 @@
 clock, only the safe tail of the history, and the reply is named after the worker (the router relies on that)."""
 import asyncio
 
+import pytest
 from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
+from langgraph.errors import GraphRecursionError
 
 from app.ai import prompts
 from app.ai.agents.gmail_agent import build_gmail_agent
 from app.ai.llm_wrapper import FallbackLLMWrapper, parse_fallback_json
 from app.core import config
-from conftest import ScriptedChatModel
+from conftest import ScriptedChatModel, tool_call
 
 
 def _history(turns: int):
@@ -46,6 +48,18 @@ def test_recovered_text_tool_calls_are_marked_as_tool_calls():
     msg = parse_fallback_json(AIMessage(content='{"name": "search_emails", "parameters": {"query": "x"}}'),
                               {"search_emails"})
     assert msg.tool_calls[0]["type"] == "tool_call"
+
+
+def test_the_apps_recursion_limit_caps_a_looping_worker(monkeypatch):
+    """create_agent compiles with its own recursion_limit of 9,999; the limit the app passes per run
+    (config.RECURSION_LIMIT, routers/chat.py) must still win, or a model that keeps calling tools never stops.
+    Re-checked on every LangGraph upgrade (GOTCHAS, SPEC-P0.7)."""
+    monkeypatch.setattr("app.ai.tools.gmail.gmail_service", lambda *a, **k: (_ for _ in ()).throw(
+        RuntimeError("no google in tests")))
+    llm = ScriptedChatModel(script=[tool_call("search_emails", {"query": "x"}, f"call_{i}") for i in range(40)])
+    with pytest.raises(GraphRecursionError):
+        build_gmail_agent(llm).invoke({"messages": [HumanMessage(content="loop")]}, {"recursion_limit": 6})
+    assert len(llm.calls) <= 3  # model and tools steps alternate: 6 steps hold at most 3 model calls
 
 
 def test_text_tool_call_runs_the_tool_and_continues_the_agent(monkeypatch):
