@@ -482,6 +482,31 @@ def test_groq_rejected_tool_call_is_its_own_kind(message):
     assert GroqProvider("k").classify(groq_error(400, message)).kind is ErrorKind.TOOL_CALL
 
 
+def groq_stream_error(message: str) -> groq.APIError:
+    """While streaming, Groq reports a rejected tool call as a plain APIError with no HTTP status (p05a eval)."""
+    return groq.APIError(message, _REQ, body=None)
+
+
+STREAMED_TOOL_USE_FAILED = ("tool call validation failed: attempted to call tool 'calculator Kurd' which was not in "
+                            "request.tools")
+
+
+def test_groq_streamed_rejected_tool_call_without_status_is_a_tool_call():
+    assert GroqProvider("k").classify(groq_stream_error(STREAMED_TOOL_USE_FAILED)).kind is ErrorKind.TOOL_CALL
+
+
+def test_groq_streamed_other_error_without_status_is_still_a_request_error():
+    assert GroqProvider("k").classify(groq_stream_error("stream ended unexpectedly")).kind is ErrorKind.REQUEST
+
+
+def test_streamed_rejected_tool_call_retries_the_same_model_then_succeeds():
+    g, o, cg, co = groq_and_ollama([groq_stream_error(STREAMED_TOOL_USE_FAILED), "fixed"])
+    chat, sleeps, notices, _ = make_chat(cg, co)
+    assert chat.invoke("hi").content == "fixed"
+    assert g.models["gpt-oss-20b"].calls == 2 and o.models["llama3.2"].calls == 0
+    assert notices == [] and sleeps == [0]
+
+
 def test_groq_other_bad_request_is_still_a_request_error():
     assert GroqProvider("k").classify(groq_error(400, "Error code: 400 - context length exceeded")).kind \
         is ErrorKind.REQUEST

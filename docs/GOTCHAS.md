@@ -37,6 +37,11 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
 - **Current Claude models and OpenAI reasoning models reject `temperature`.** Providers send no sampling params
   (`temperature=None` = send none). Groq keeps 0.
 - **OpenAI `insufficient_quota` is "out of credit", not a daily limit** → `ErrorKind.QUOTA`, never retried.
+- **Groq reports a rejected tool call two ways:** HTTP 400 `tool_use_failed` on a plain call, but a status-less
+  `groq.APIError` ("tool call validation failed: …") mid-stream. Classify by the text for both (P0.5a). At
+  temperature 0 the same-model retry often repeats the bad call (`calc-percent`, `qwen/qwen3.8-27b`).
+- **Each Groq key has its own rolling 24 h window:** a full 45-case eval uses ~200k tokens, one key's whole day;
+  check which keys other sessions used in the last 24 h before planning a run (p05a used key A, 2026-12-08).
 
 ## Storage
 - **psutil process scans are slow on Windows** (≈ 0.85 s idle, 3.5–5.5 s CPU under load for ~300 processes): about

@@ -45,7 +45,8 @@ class GroqProvider(OpenAICompatProvider):
                 limit = f"{m.group(1).lower()} ({m.group(2).upper()})"
                 daily = m.group(2).upper() in ("TPD", "RPD")
                 return ErrorInfo(ErrorKind.DAILY_LIMIT if daily else ErrorKind.TRANSIENT, retry_after_from(exc), limit)
-        if status_code_of(exc) == 400 and any(marker in text for marker in _TOOL_CALL_REJECTED):
+        # 400 on a plain call; while streaming, the same rejection arrives as an APIError with no status (p05a eval)
+        if status_code_of(exc) in (400, None) and any(marker in text for marker in _TOOL_CALL_REJECTED):
             return ErrorInfo(ErrorKind.TOOL_CALL)
         if "model_decommissioned" in text or "decommissioned" in text.lower():
             return ErrorInfo(ErrorKind.UNAVAILABLE)  # a retired model never comes back

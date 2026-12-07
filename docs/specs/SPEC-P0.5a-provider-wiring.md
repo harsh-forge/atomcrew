@@ -41,7 +41,8 @@ first chunk, as before); `get_llm` stays for vision and tests.
 `tool call validation failed` → a new `ErrorKind.TOOL_CALL` (not `TRANSIENT`): `ResilientChat` retries the same model
 at once with no wait (max 3 attempts, D-17), then moves to the next candidate. The model wrote a bad call but the
 service is healthy, so the breaker ignores it exactly like `REQUEST` (keeps D-27: only service failures open it).
-Other 400s stay `REQUEST`.
+Other 400s stay `REQUEST`. While streaming, Groq sends the same rejection as an `APIError` with **no HTTP status**
+(found by the p05a eval, `calc-percent`): the markers count for a 400 or a missing status.
 
 **Chat message** (`routers/chat.friendly_error`): `AllProvidersFailed` gets its own text ("No AI model could answer
 right now…"), checked first, because its exhausted message may itself contain "Rate limit reached".
@@ -55,7 +56,8 @@ answer still comes from `GROQ_MODEL`; the state file records the pin as before.
 - `test_model_providers.py`: `available(json_mode=True)` is False for an Anthropic-only setup;
   `friendly_error(AllProvidersFailed)` has its own message.
 - `test_providers.py`: Groq `tool_use_failed` 400 → `TOOL_CALL`, retried on the same candidate with no wait, then
-  success; three in a row → next candidate; the breaker stays closed; another 400 → request error, next candidate.
+  success; three in a row → next candidate; the breaker stays closed; another 400 → request error, next candidate; the streamed form (no status)
+  → `TOOL_CALL` and retried, another streamed error → request error.
 - Existing agent / supervisor / llm tests keep passing (`test_units`, `test_fixes`, `test_no_key`, mail / brief tests).
 - Eval: `python -m evals.run_evals --run p05a --pin-primary` (45 cases) vs baseline 44/45 and P0.2 after.
 
