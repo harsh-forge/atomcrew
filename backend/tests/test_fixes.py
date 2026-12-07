@@ -801,11 +801,12 @@ def test_83_fallback_chain_is_built_from_config(monkeypatch):
     monkeypatch.setattr(config, "GROQ_API_KEY", "k")
     monkeypatch.setattr(config, "GROQ_MODEL", "primary-model")
     monkeypatch.setattr(config, "GROQ_FALLBACK_MODELS", ["primary-model", "backup-a", "backup-b"])
-    worker = llm.get_worker_llm().inner_model
+    # the server chat sits behind SessionAwareChat (SPEC-P0.5b); outside a session key it is a ResilientChat
+    worker = llm.get_worker_llm().inner_model.server
     assert [c.key for c in worker.candidates] == ["groq:primary-model", "groq:backup-a", "groq:backup-b"]
     assert all(m.max_retries == 0 for m in worker.runnables)  # the provider layer owns retries (D-17)
     monkeypatch.setattr(config, "GROQ_FALLBACK_MODELS", [])
-    assert [c.key for c in llm.get_json_llm().candidates] == ["groq:primary-model"]
+    assert [c.key for c in llm.get_json_llm().server.candidates] == ["groq:primary-model"]
 
 
 # ------------------------------------------------------------ #84 observability
