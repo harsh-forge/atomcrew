@@ -32,6 +32,10 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
 ## Providers and evals
 - **Groq free tier: 200k tokens/day per model, rolling 24 h.** Evals stop with exit 3 at the limit; re-run the same
   command next day. Compare runs only per case and per model (pinned primary, no fallback).
+- **Two eval runs on one Groq key at the same time spoil both:** the per-minute limits (`ITPM` 7000 input tokens / minute
+  for `qwen/qwen3.8-27b`) are shared, and 429s turn into failed cases. Run one eval at a time (P0.7).
+- **A streamed Groq error has no status code.** A tool-call rejection on a streamed request is an SSE `error` event
+  the SDK raises as a plain `APIError`; match the message text, not `status_code == 400` (`groq.py`, P0.7).
 - **Obsolete (P0.7, D-58):** ~~`langchain-anthropic` newer than 1.7.9 upgrades `langchain-core`~~; the stack is on
   the newest releases now. Upgrade it again only with a pinned before/after eval (D-34).
 - **`pip install -r requirements.txt` over an existing venv keeps old transitive packages** that still satisfy the

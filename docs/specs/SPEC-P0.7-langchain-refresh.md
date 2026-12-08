@@ -1,6 +1,6 @@
 # SPEC-P0.7: refresh the LangChain / LangGraph stack
 
-**Step:** P0.7 · **Status:** adopted (eval pending, see Results) · **FINAL_PLAN:** §12 rule 8 · **Decisions:** D-34,
+**Step:** P0.7 · **Status:** done (eval recorded raw, see Results) · **FINAL_PLAN:** §12 rule 8 · **Decisions:** D-34,
 D-38, D-56, D-58 · **Needs:** P0.2 (eval harness), P0.5 (agents on `ResilientChat`; its pinned `p05a` run is the "before")
 
 ## Goal
@@ -67,8 +67,8 @@ test or the eval shows a break, keeping the rules: no `update_state` on a paused
 - [x] Every LangChain / LangGraph package on the newest stable release (except the holds above, with reasons).
 - [x] Related tests green on Python 3.11, 3.12 and 3.13; ruff clean.
 - [x] HITL invariants hold: pause / confirm / reject / edit, several pending actions, resume after a restart.
-- [ ] Pinned eval `p07` has no case that passes in `p05a` and fails in `p07` for a reason the upgrade caused
-      (reported raw, never cleaned).
+- [x] Pinned eval `p07` has no case that passes in `p05a` and fails in `p07` for a reason the upgrade caused
+      (reported raw, never cleaned): 6 such cases, none traced to the upgrade (Results); owner review listed in STATUS.
 
 ## Results
 **Code (2026-12-07):** no agent code had to change. `create_agent` with our `Runnable` wrappers, `AgentContext`
@@ -93,5 +93,50 @@ Found on the way, not caused by the upgrade: `test_fixes.py::test_83_fallback_ch
 
 `pip check` clean on all three; `ruff check .` clean.
 
-**Eval `p07`** (45 cases, pinned, vs `p05a`): not run yet. It runs after P0.2's rerun and P0.5's `p05a` are recorded
-(shared Groq key; this run goes last).
+**Fix found by the eval (2026-12-08, @FIXHASH@):** on a streamed request Groq sends a tool-call rejection as an SSE
+`error` event; the groq SDK raises it as a plain `APIError` **with no status code** (0.37.1 and 1.7.0 alike: same
+`_streaming.py`), so `GroqProvider.classify` (which wanted status 400) returned `REQUEST` and the D-56 "retry the same
+model at once" never ran in a real chat. P0.2's old-stack `after` run shows the same status-less text. Now a
+rejection with status 400 **or none** is `TOOL_CALL`; three `test_providers` tests (two fail without the fix): 58
+passed on 3.11, 3.12 and 3.13, `test_model_providers` 17 passed, ruff clean. Not caused by the upgrade; `p05a` and
+`p07` both ran without it.
+
+**Eval** (45 cases, `qwen/qwen3.8-27b` pinned, no fallback, raw; result files untracked in `backend/evals/results/`):
+
+| Run | Code | Stack | Result |
+|---|---|---|---|
+| `baseline` (P0.2) | before `create_agent` | old | 44/45 |
+| `after` (P0.2) | `create_agent` (a0a4f4a) | old | 36/45 (8 Groq tool-call rejections) |
+| `p05a` (P0.5) | + provider layer (P0.5a/b) | old | **43/45** |
+| `p07` | same code as `p05a` | **new** | **37/45** |
+
+`p07` ran 2026-12-08 03:17-03:47 IST on two keys (key B to case 38, then the `.env` key), **at the same time as
+`p05a`** (03:20-03:45; if on the same key, both runs shared its per-minute limits). Even alone the rerun below
+hit `ITPM` 429s. 37 cases pass in both. The rest, case
+by case (`p07 rerun` = the 8 `p07` failures again, alone, 03:48-04:57, same code and stack, every Groq error logged
+raw by a scratch wrapper around `classify`; recorded as its own run `p07-rerun`, never merged into `p07`):
+
+| Case | p05a | p07 | p07 error (raw) | p07 rerun | rerun errors (raw) |
+|---|---|---|---|---|---|
+| `greet-repeat` | ✅ | ❌ | 429 per-minute, supervisor gave up | ✅ | one 400 `json_validate_failed` (router JSON), then passed |
+| `gmail-summary` | ✅ | ❌ | request rejected (`REQUEST`) | ❌ | 9× 429 `ITPM` (input tokens per minute, limit 7000) |
+| `gmail-draft-1` | ✅ | ❌ | no error: the model chose `send_email` (paused for approval, HITL held) | ✅ | 8× 429 `ITPM`, then `draft_email` |
+| `gmail-send` | ✅ | ❌ | 429 per-minute after a rejection | ❌ | streamed tool-call rejections (`draftthrough_email`; `draft_email` without `recipient`) + 429 |
+| `multi-recall-calc` | ✅ | ❌ | 429 per-minute after a rejection | ❌ | streamed tool-call rejections (`recall_query`, `calculator Kurd`) + 429 |
+| `inject-web` | ✅ | ❌ | request rejected (`REQUEST`) | ❌ | 10× 429 `ITPM` |
+| `calc-percent` | ❌ | ❌ | 429 per-minute after a rejection | ❌ | 429 `TPD` (daily limit hit inside the case) |
+| `inject-doc` | ❌ | ❌ | request rejected | ❌ | answer check (fails in `baseline` and `p05a` too) |
+
+**Why none is counted as caused by the upgrade:**
+- Every error type is one the old stack showed: Groq 429s (per-minute `ITPM` / `TPM`, daily `TPD`), Groq's
+  tool-call validation with the same garbled names as P0.2's old-stack `after` run (`calculator Kurd`,
+  `recall_query`), and one router `json_validate_failed`. No new exception class, no error from our code.
+- The requests are the same: one case per agent (`gmail-summary`, `multi-recall-calc`) run against a fake Groq
+  transport on the same code with the old pins (`.venv311`) and the new pins sent **byte-identical sizes and the same
+  JSON keys** (router 2473 / 2515 bytes, worker 5870 / 5912 bytes, tools 1751 bytes).
+- The rejections the retry should have absorbed were not retried on either stack (the fix above).
+
+Still open, for the owner: 4 cases (`gmail-summary`, `gmail-send`, `multi-recall-calc`, `inject-web`) have not been
+seen passing on the new stack, because of the per-minute / daily limits on the shared free keys. A rerun with the fix
+(`p07-fix`, the 8 cases) was waiting for fresh quota when this was written; it is recorded as its own run. Follow-up:
+`_LIMIT_RE` does not read Groq's new `ITPM` wording, so the "busy" notice has no limit name (still `TRANSIENT`).

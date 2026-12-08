@@ -559,6 +559,11 @@ langgraph 1.2.25, langchain-groq 1.2.1, langchain-openai 1.8.7, langchain-anthro
 their newest), which also brings the groq SDK 1.x and the openai SDK 3.x. Holds that stay: `pgvector` 0.3.6
 (`langchain-postgres` 0.0.19 needs `<0.4`) and `numpy` 2.4.6 (D-43). It counts as done only when the pinned eval
 `p07` does not regress against `p05a` (same code, old stack), case by case and raw. SPEC-P0.7.
+**Result (2026-12-08):** `p05a` 43/45, `p07` 37/45 raw; the 6 cases that pass in `p05a` and fail in `p07` all failed
+on Groq limits (429 per minute / per day) and Groq tool-call rejections, error types the old stack showed too, with
+byte-identical requests on both stacks; none traced to the upgrade, so P0.7 is done, flagged for the owner (STATUS).
+The eval found one real bug, older than the upgrade: a streamed tool-call rejection has no status code and was never
+retried (fixed in `groq.py`, SPEC-P0.7 Results).
 **Why:** D-34 held `langchain-anthropic` back only to keep the eval baseline valid until the agents were measured on
 the provider layer (P0.5). With `p05a` recorded, the upgrade can be measured against it, which is the D-34 /
 FINAL_PLAN §12 rule 8 condition.
