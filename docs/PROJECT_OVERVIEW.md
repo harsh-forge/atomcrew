@@ -8,7 +8,7 @@
 
 ## 1. What the project is
 
-**AtomCrew** (working name; the final name is still to be chosen) is a **Windows-first, open-source, local-first
+**AtomCrew** (formerly AgentOS, D-56) is a **Windows-first, open-source, local-first
 desktop AI companion for developers**. One hotkey opens a radial menu at the cursor that gives you your AI agent,
 your files, your mail, your laptop's health and how much your AI use costs. It installs from one `setup.exe` and needs
 **one AI key**, or none if you use Ollama.
@@ -112,7 +112,7 @@ pnpm workspace · Ollama (`nomic-embed-text`) for local embeddings · default LL
 | **4. Search** | All-drive filename index, live updates, content extraction, hybrid search, plain-language queries, Search panel, eval (98 % top-5) | ✅ all |
 | **5. Mail suite** | Google tokens in keychain, desktop OAuth, Mail digest + OTP card, triage (97.5 %), Watches, Calendar, host API | ✅ all |
 | **6. Interface** | Radial menu, orb + quick chat, Ctrl+K palette + fast commands, App Usage, Morning Brief | ✅ all |
-| **7. Release v1.0** | Auto-update, `wipe`, uninstaller wipe option, `doctor`, launch prep (P7.4a), rename to AtomCrew (P7.4b) | ✅ · **logo, eval numbers, demo left** |
+| **7. Release v1.0** | Auto-update, `wipe`, uninstaller wipe option, `doctor`, launch prep (P7.4a), rename to AtomCrew + logo (P7.4b) | ✅ · **eval numbers, demo left** |
 
 Measured results so far: search right-file-in-top-5 **98 %** (keyword-only; target ≥ 80 %), mail classification
 **97.5 %**, idle daemon RAM **179 MB** (budget < 200 MB), installer **65.5 MiB**, filename query p95 **~45 ms** on
@@ -129,11 +129,11 @@ Measured results so far: search right-file-in-top-5 **98 %** (keyword-only; targ
 | **P0.2** | Finish the `create_agent` "after" eval. The run gave **36/45** vs baseline 44/45; 8 cases failed because Groq rejected garbled tool calls (an A/B test suggests the migration is not the cause). **Rerun those 8** on fresh quota (after ~15:30 IST 2026-12-08). Then the owner decides whether to keep commit a0a4f4a (report the raw 36/45 plus the rerun, never a cleaned-up number). | Groq daily quota | Claimed: Chat B (`e:\agentos-wt\P0.2`) |
 | **P0.5** | Wire `app/providers` into the agents: `llm.py` → `ResilientChat`, provider order in config, session-only demo key (D-30), plus an eval. Plain-language search and mail triage (`llm.ask_json`) move onto it underneath. | P0.2 | Claimed: agentos-core-33 (`e:\agentos-wt\P0.5`) |
 | **P0.7** | Update the LangChain/LangGraph stack to the latest versions (and `pgvector` with it); the pinned before/after eval must not get worse; must support Python 3.11–3.13. | P0.2, P0.5 | agentos-core-33 (chained) |
-| **P7.4b** | Renamed to AtomCrew (D-56). Left: the logo, final eval numbers in the README (between the `<!-- eval-numbers -->` markers), demo video, and the agent prompt's name with the P0.7 evals. | Owner: logo, evals, demo | Owner, then any session |
+| **P7.4b** | Renamed to AtomCrew (D-56), new logo (D-57). Left: final eval numbers in the README (between the `<!-- eval-numbers -->` markers), demo video, and the agent prompt's name with the P0.7 evals. | Owner: evals, demo | Owner, then any session |
 
 ### 5.2 Owner actions (setup/keys; no code needed)
 
-- **Logo** (the name is AtomCrew, D-56) → finishes P7.4b with the eval numbers and the demo.
+- **Trademark search** for the name and the logo (IP India, USPTO, WIPO image search) before the public launch.
 - **Updater signing key:** generate it, put the public key in `tauri.updater.conf.json`, and publish releases as
   described in [DESKTOP.md "Releases and updates"](DESKTOP.md). Until then no build can update itself.
 - **Extension publisher key:** `atomcrew ext-keygen` (keep it offline), then add the public key to

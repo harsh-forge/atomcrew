@@ -43,7 +43,7 @@ Install link in the out-of-quota banner: `VITE_INSTALL_URL` (default: the GitHub
 | `components/dashboard/TaskBoard.tsx` | "Tool activity" from the audit log (status `failed` decided by the server; paused attempts hidden once resumed) |
 | `components/dashboard/MemoryViewer.tsx` | "Episodic memory": approval decisions and tool results from the audit log |
 | `components/system/SystemStatusBar.tsx` | Health pill: agent online/offline (dot + text) and active/total tools |
-| `components/common/*` | `Card` (icon + title + action), `StatusBadge` (icon + text, never colour alone), `Logo` |
+| `components/common/*` | `Card` (icon + title + action), `StatusBadge` (icon + text, never colour alone), `Logo` (the app icon from `shared/logo.svg` + the name) |
 | `pages/LandingPage.tsx` | Product page: hero, static product preview, features, how it works, approval/control section, CTA. Follows the theme |
 | `pages/LoginPage.tsx`, `RegisterPage.tsx`, `AuthFields.tsx` | Auth forms: labelled fields, show/hide password, inline hint, error alert (server messages shown verbatim, cleared on edit) |
 | `theme/themeContext.ts`, `ThemeProvider.tsx`, `useTheme.ts` | `light`/`dark` in localStorage, toggles `.dark` on `<html>` |

@@ -6,6 +6,8 @@
   "exports": {
     "./brand": "./src/brand.ts",
     "./format": "./src/format.ts",
+    "./logo.svg": "./src/logo.svg",
+    "./logo-mark.svg": "./src/logo-mark.svg",
     "./tokens.css": "./src/tokens.css",
     "./ui": "./src/ui.ts"
   }

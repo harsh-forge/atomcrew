@@ -35,7 +35,8 @@ never two on the same worktree. **Tests: run only the changed / related test fil
 
 0. **START HERE: every step that needs no owner input is done.** The product is now **AtomCrew** (P7.4b rename,
    2026-12-19, D-56: CLI `atomcrew`, sidecar `atomcrewd`, `~/.atomcrew`, `ATOMCREW_*` with `AGENTOS_*` still read; an
-   AgentOS install is adopted on first start). Left of P7.4b: the logo, final eval numbers, demo (owner); the agent
+   AgentOS install is adopted on first start), with a new logo (D-57: `packages/shared/src/logo.svg`, icons from
+   `python scripts/brand_icons.py`). Left of P7.4b: final eval numbers, demo (owner); the agent
    prompt still says "You are AgentOS" (`app/ai/prompts.py`, frozen until the P0.2 / P0.7 evals: rename it with them).
    Then P0.2 rerun → P0.5 →
    P0.7 (P0.2 rerun: Chat B; P0.5 → P0.7: agentos-core-33; Groq quota). P7.4a (launch prep) is the commit after 8cf9c8c; P4.4 8e75347;
@@ -102,7 +103,7 @@ never two on the same worktree. **Tests: run only the changed / related test fil
    **P3.2 is done**: release signing + `ext-keygen` / `ext-sign`. **Owner action:** create the real publisher key
    (`atomcrew ext-keygen`, keep it offline) and add its public key to `app/extensions/trusted_keys.json`.
 2. **Next steps, in order** (each in its own worktree, claim first):
-   - **P7.4b** rest: logo, eval numbers, demo (owner); P0.2 → P0.5 / P0.7 when the quota allows.
+   - **P7.4b** rest: eval numbers, demo (owner); P0.2 → P0.5 / P0.7 when the quota allows.
 3. **Owner decisions pending** (see "Needs owner review" below): Groq quota for P0.2; licenses (PyInstaller,
    pywin32, NSIS, the `lxml` refusal); D-45 (only built-in extensions may skip approval for read-only tools; cost per
    extension = call accounting until extensions can use the model); CI test matrix 3.13 → 3.11 (D-43).
@@ -136,7 +137,7 @@ never two on the same worktree. **Tests: run only the changed / related test fil
 
 ## Ready to start now (deps met)
 
-Nothing without the owner: the rest of P7.4b needs the logo, the final eval run and the demo video.
+Nothing without the owner: the rest of P7.4b needs the final eval run and the demo video.
 
 ## Blocked
 
@@ -147,7 +148,8 @@ Nothing without the owner: the rest of P7.4b needs the logo, the final eval run 
 
 ## Needs owner review before `build/desktop-v1` is merged into `main`
 
-- The logo for P7.4b. The name is AtomCrew (D-56): confirm the trademark search (IP India, USPTO, WIPO) before the
+- The name AtomCrew (D-56) and the logo (D-57): confirm the trademark search (IP India, USPTO, WIPO; image search for
+  the logo) before the
   public launch; renaming the GitHub repository is a separate choice (`repo` places in `brand_places.py`).
 - After installing an AtomCrew build: check that the old data moved (`%USERPROFILE%\.atomcrew`, Settings and Search
   still there), then uninstall the old "AgentOS" app by hand (a new identifier is a separate app).
@@ -170,7 +172,7 @@ Nothing without the owner: the rest of P7.4b needs the logo, the final eval run 
 
 | Date | Step | Commit | Note |
 |---|---|---|---|
-| 2026-12-19 | P7.4b (rename) | (next commit) | Renamed to AtomCrew (D-56): `brand.py` (+ `LEGACY_NAMES`, `LEGACY_ENV_PREFIXES`, `LEGACY_APP_IDENTIFIERS`), `pyproject` (`atomcrew`), shell `brand.rs`, `tauri.conf.json` (`dev.atomcrew.desktop`), `brand.ts`, sidecar `atomcrewd` (packaging files renamed), installer hook, CI / release, Dockerfiles, download page, docs (not the decision log or this log). `app/platform/legacy.py`: first start moves `~/.agentos` and renames the database; keychain entries adopted on read, deleted under both names; `wipe` clears the old WebView folders and sandbox profile. Extension registry URL pinned to `agentos-extensions` (a repository). Tests: `test_legacy_rename.py` (+ brand, platform, wipe, packaging, CLI, desktop, doctor) |
+| 2026-12-19 | P7.4b (rename) | (next commit) | Renamed to AtomCrew (D-56): `brand.py` (+ `LEGACY_NAMES`, `LEGACY_ENV_PREFIXES`, `LEGACY_APP_IDENTIFIERS`), `pyproject` (`atomcrew`), shell `brand.rs`, `tauri.conf.json` (`dev.atomcrew.desktop`), `brand.ts`, sidecar `atomcrewd` (packaging files renamed), installer hook, CI / release, Dockerfiles, download page, docs (not the decision log or this log). `app/platform/legacy.py`: first start moves `~/.agentos` and renames the database; keychain entries adopted on read, deleted under both names; `wipe` clears the old WebView folders and sandbox profile. Extension registry URL pinned to `agentos-extensions` (a repository). Tests: `test_legacy_rename.py` (+ brand, platform, wipe, packaging, CLI, desktop, doctor). Logo (D-57): `packages/shared/src/logo.svg` + `logo-mark.svg`, `scripts/brand_icons.py` makes the Tauri icons, `frontend/public/favicon.svg`, `site/icon.png`, `site/favicon.png`; web `Logo` and desktop sidebar use it, home marks take its shape (CSS mask); FINAL_PLAN / VISION / OVERVIEW no longer call AtomCrew a working name |
 | 2026-12-19 | launch prep | (next commit) | Open-source legal pass: `PRIVACY.md` (local-first, every outbound service and what it gets, how to delete), README "Disclaimer" (AI can be wrong, approvals, Health fixes are suggestions, own keys, as is), Health page note under findings, `scripts/third_party_licenses.py` (Python closure + runtime, pnpm prod, cargo metadata → `THIRD_PARTY_LICENSES.txt`, bundled by `tauri.sidecar.conf.json`, release.yml step; ~640 packages) + tests |
 | 2026-12-18 | P1.10d | 485ecb6, 548fd11 | Glass destinations: a scene per page (signal, horizon, scan, orbit, packets, wave, controls, radar, bands, clock, network) with travelling dashes and pulses, the shortcut wheel, `PageHeader` with live StatTiles on all 11 pages, `WorkspacePage` / `GlassCard` / `StatTile` / `ProgressRing` / `EmptyState`, themed thin scrollbars; checked at 1072×720, 1340×900 and 390 px; e2e: long titles never spill out of the history or a header |
 | 2026-12-18 | P1.10c | 1917349, c2de703 | Processor flyover intro; Home with crisp glass (masked neon edge, no blur), one animated canvas (terrain, ribbons, particles), orbits passing behind and in front of the core, live cards with a saved layout; browser checks from 390 to 2560 px wide, 14 pass; dedicated GPU preferred, no frame cap |

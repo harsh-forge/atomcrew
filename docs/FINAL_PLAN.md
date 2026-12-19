@@ -2,7 +2,7 @@
 
 > **Status:** Final, adopted 2026-12-02 (D-37). This document merges `docs/AGENTOS_VISION.md` (Harsh) and the Desktop + Extensions plan (teammate, `sarthakkaushik927/agentos-core` PR #1). Where they conflict, **this file wins**. Supporting docs: `docs/GAP_LIST.md` (status + traceability), `docs/decisions.md` (decision log). Open-source building blocks, licenses verified: [`docs/REFERENCES.md`](REFERENCES.md) (summary in §9).
 >
-> **Product name:** "AtomCrew" is a working name only (taken on PyPI, too common). The final name and logo are chosen before the first public release. All names (package, CLI command, `~/.<name>/` folder, keychain service, installer) read from **one constant**, so the rename is a single change.
+> **Product name:** AtomCrew (D-56; it replaced the working name "AgentOS", which was too common and taken on PyPI). Logo: a rising A of two chevrons with a glowing lead agent, `packages/shared/src/logo.svg` (D-57). All names (package, CLI command, `~/.<name>/` folder, keychain service, installer) read from **one constant**, so the rename is a single change.
 >
 > **Canonical repo:** `Harsh28-raj/agentos-core` (code, CI, deployment and issues live there).
 
@@ -198,7 +198,7 @@ Broken into steps in [STEPS.md](STEPS.md); progress in [STATUS.md](STATUS.md); h
 - Build the **full project end-to-end** first.
 - Extensions can be released incrementally as each becomes stable (AI Usage → Health → Search → Mail suite), but the **public launch** is the v1.0 full pack.
 - After v1.0, first-party extensions are also published as **standalone PyPI packages** (`<name>-usage`, `<name>-search`, `<name>-health`, `<name>-providers`).
-- Product name and logo final before the first public release.
+- Product name and logo final before the first public release (done: AtomCrew, D-56; logo, D-57).
 
 ---
 

@@ -514,3 +514,14 @@ so do the GitHub repository name (`agentos-core`, the updater feed, the extensio
 under the new name (loses data silently), keeping `~/.agentos` and the `agentos` keychain service for ever (the old
 name would leak into every path and error message), renaming the repository now (breaks the update feed of
 installed builds; the owner can do it later with the `repo` places of `brand_places.py`).
+
+## D-57 The logo is a rising A with a glowing lead agent, drawn once as SVG (2026-12-19)
+**Decision:** the AtomCrew logo is two stacked chevrons forming an "A" (the crew) with a glowing orb at the top (the
+lead agent, the same cyan to violet orb as the download page's core), on a dark rounded tile in the app's HUD colours
+(`#05070d`, `#22d3ee` to `#8b5cf6`). It lives in one file, `packages/shared/src/logo.svg`, plus `logo-mark.svg` (the
+same drawing without the tile). Every other image is made from it by `scripts/brand_icons.py` and committed.
+**Why:** the owner chose it from 13 drawn concepts. It matches the desktop app and the site (the green web-app accent
+does not), reads as "A" for AtomCrew, and stays clear at 16 px. Rejected for looking like famous marks: three
+elliptical orbits (React), a ring with a centre dot and a dot in its gap (Ionic), dots on a broken ring (Ubuntu), a
+hexagon outline (Chainlink), scanner corners round a dot (Google Lens). The drawing is original, made from plain
+shapes; a trademark image search (WIPO, USPTO, IP India) is still the owner's before the public launch.

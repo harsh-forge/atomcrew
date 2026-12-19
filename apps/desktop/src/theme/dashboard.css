@@ -35,13 +35,17 @@
 }
 .desktop-sidebar button { flex-shrink: 0; white-space: nowrap; }
 .desktop-brand { display: flex; align-items: center; gap: .65em; padding: .5em .4em 1.3em; font-size: 1.05em; }
+/* The logo in full colour (packages/shared/src/logo-mark.svg, D-57). */
+.desktop-brand-logo { display: block; flex: 0 0 auto; width: 1.45em; aspect-ratio: 1; }
+/* The logo's shape filled with this element's own colours (the home core paints it white). */
 .desktop-brand-mark {
   display: block;
   flex: 0 0 auto;
   width: 1.45em;
   aspect-ratio: 1;
   background: linear-gradient(120deg, #4fe6ff 12%, #7aa8ff 48%, #c77dff 88%);
-  clip-path: polygon(40% 8%, 60% 8%, 100% 88%, 78% 88%, 50% 40%, 22% 88%, 0 88%);
+  -webkit-mask: url('../../../../packages/shared/src/logo-mark.svg') center / contain no-repeat;
+  mask: url('../../../../packages/shared/src/logo-mark.svg') center / contain no-repeat;
 }
 .desktop-nav-links { display: grid; gap: .3em; }
 .desktop-nav-links[hidden] { display: none; }

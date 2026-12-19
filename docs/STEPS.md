@@ -103,4 +103,4 @@ progress · ✅ done (commit) · ⏸ blocked. *Mig*: adds an Alembic revision (o
 | P7.2b | Uninstaller "delete my data" option runs `atomcrewd wipe --yes` (NSIS `installerHooks`); checked by hand with an installer build | P7.2 | `apps/desktop/src-tauri/windows/hooks.nsh`, `tauri.conf.json` | ∥ | | ✅ 15f9132 (by-hand uninstall: owner) |
 | P7.3 | `doctor` diagnostics | P1.9 | `backend/app/doctor.py` | ∥ | | ✅ 4ca2e8a |
 | P7.4a | Launch prep: rename inventory (`scripts/brand_places.py` + test), shell `DISPLAY_NAME`, v1.0 README + CONTRIBUTING | P7.3 | `backend/scripts/brand_places.py`, `README.md` | | | ✅ |
-| P7.4b | Rename (D-31) with the owner's name + README eval numbers + demo | all, owner's name | repo-wide (checklist: `python scripts/brand_places.py`) | | | 🟡 renamed to AtomCrew (D-56); logo, eval numbers, demo: owner |
+| P7.4b | Rename (D-31) with the owner's name + README eval numbers + demo | all, owner's name | repo-wide (checklist: `python scripts/brand_places.py`) | | | 🟡 renamed to AtomCrew (D-56), logo (D-57); eval numbers, demo: owner |

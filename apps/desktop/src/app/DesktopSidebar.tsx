@@ -3,6 +3,7 @@ import { Ellipsis } from 'lucide-react'
 import { motion } from 'motion/react'
 import { useState } from 'react'
 import { BRAND } from 'shared/brand'
+import logoMark from 'shared/logo-mark.svg'
 
 import type { Panel } from './panels'
 
@@ -23,7 +24,7 @@ export function DesktopSidebar({ panels, activeId, onOpen }: SidebarProps) {
   return (
     <nav aria-label="Main" className="desktop-sidebar flex shrink-0 flex-col overflow-y-auto">
       <div className="desktop-brand">
-        <span aria-hidden="true" className="desktop-brand-mark" />
+        <img src={logoMark} alt="" className="desktop-brand-logo" />
         <span className="font-display font-semibold tracking-wide">{BRAND.name}</span>
       </div>
       <div className="desktop-nav-links">

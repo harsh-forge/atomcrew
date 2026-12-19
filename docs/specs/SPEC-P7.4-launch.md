@@ -1,7 +1,7 @@
 # SPEC-P7.4: Launch: rename, docs, eval numbers, demo
 
-**Step:** P7.4a (prep) and P7.4b (rename) · **Status:** P7.4a done; P7.4b: renamed to AtomCrew (2026-12-19, D-56);
-the logo, the final eval run and the demo still wait for the owner · **FINAL_PLAN:** §7 phase 7 (docs, launch kit, demo video, eval numbers in README) ·
+**Step:** P7.4a (prep) and P7.4b (rename) · **Status:** P7.4a done; P7.4b: renamed to AtomCrew (2026-12-19, D-56), logo
+chosen (D-57); the final eval run and the demo still wait for the owner · **FINAL_PLAN:** §7 phase 7 (docs, launch kit, demo video, eval numbers in README) ·
 **Decision:** D-31 (one name constant), D-20 (launch kit)
 
 ## Goal
@@ -35,6 +35,9 @@ stored identifiers (D-31: thread-key prefix, `ai_usage.source`, the desktop user
 4. Search and replace the display name in docs, except the decision log and the Done log (history).
 5. Final eval numbers between the README markers (P0.2 rerun, P0.7); the demo video link in the README.
 6. `python scripts/brand_places.py --name agentos` should then list only `stored` places.
+7. Logo: one file, `packages/shared/src/logo.svg` (and `logo-mark.svg`, the same drawing without its tile). After a
+   change run `python scripts/brand_icons.py`: it makes the Tauri icons (`.ico`, `.icns`, PNGs), copies the favicon to
+   `frontend/public/favicon.svg` and writes `site/icon.png` / `site/favicon.png`. Commit all of them.
 
 ## Tests
 `tests/test_brand_places.py`, `tests/test_brand.py`, `tests/test_legacy_rename.py` (folder move, database rename,
@@ -47,5 +50,5 @@ locked folder, keychain adoption and delete, old shell folders and sandbox profi
 - [x] The shell's user-facing strings read `DISPLAY_NAME`.
 - [x] README and CONTRIBUTING describe the v1.0 desktop app.
 - [x] Renamed to AtomCrew (P7.4b, D-56); existing installs keep their data.
-- [ ] Logo (owner).
+- [x] Logo (D-57): one SVG source, every icon made from it by `scripts/brand_icons.py`.
 - [ ] Final eval numbers and demo in the README (P7.4b).

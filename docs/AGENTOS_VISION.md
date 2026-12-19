@@ -411,8 +411,8 @@ existing backend and web UI (D-4).
 - **Launch after v1.0.** The project is built end-to-end through v1.0 first, then launched publicly (D-32). v0.1 to
   v0.6 are internal milestones: the repo stays private, the launch kit is prepared along the way and published at the
   v1.0 launch. The existing public web demo stays up with its protections.
-- **New name before launch.** "AtomCrew" is a working name (too common, and taken on PyPI). The product name lives in
-  one constant so the rename is one small change; no final logo or brand assets until then (D-31).
+- **New name before launch.** "AgentOS" was a working name (too common, and taken on PyPI); the product is now
+  AtomCrew (D-56) with its logo in `packages/shared/src/logo.svg` (D-57). The name lives in one constant (D-31).
 - **Standalone packages after v1.0.** The usage tracker, file search, health/collectors and providers are published
   as separate packages after v1.0. They are built as self-contained modules now: no imports from agent or core code,
   minimal dependencies, their own tests; the main app depends on them, never the reverse (D-33).
