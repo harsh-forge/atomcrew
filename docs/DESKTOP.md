@@ -133,12 +133,34 @@ pnpm --filter desktop tauri build --config src-tauri/tauri.sidecar.conf.json   #
 ```
 
 The smoke test starts it like the shell does (handshake, `/health`, 10 s idle, memory, close stdin, clean exit) with
-a temporary data root (on macOS CI the runner's real home, so the keychain is found), and checks idle memory
+a temporary data root (on macOS CI the runner's real home, so the keychain is found) that already holds a small,
+scanned file index (see "Idle memory" below), and checks idle memory
 against 200 MB: private memory on Windows, USS on macOS/Linux; over budget fails on Windows and only warns on macOS
 (~210 MB) and Linux until their memory is trimmed. A hung sidecar prints every thread's stack on `SIGUSR1`, which the
 smoke test sends before giving up. CI job `sidecar` (windows-latest) builds it and uploads
 `binaries/` as the artifact `atomcrewd-windows`. Output in `backend/build/` and `src-tauri/binaries/` is never
 committed. Numbers (one-dir vs one-file): [specs/SPEC-P1.4](specs/SPEC-P1.4-sidecar-freeze.md).
+
+### Idle memory
+
+The budget is 200 MB for the whole sidecar tree when idle (FINAL_PLAN §11), counted as Windows private memory. A new
+install is not idle at first: with an empty index the sidecar registers every fixed drive and scans their file names
+in the background (`app/core/file_search.py`), and Windows keeps the memory that scan used for the rest of that run.
+So the smoke test seeds its throwaway home with a scanned index of one small folder (`seed_file_index`) and measures
+what every later start looks like. Measured 2026-12-20 on Windows 11, the build of 2026-12-19, a quiet machine:
+
+| State | Private memory |
+|---|---|
+| Smoke test (seeded small index), 3 runs | 183–190 MB |
+| Later start with the real index (1.93 M files) | 194–196 MB |
+| First start, during the first scan (1.93 M files, ~4.5 min, 1–2 cores) | 326–345 MB |
+| First start, idle after that scan, until the next restart | ~270 MB |
+| Build of 2026-12-06, before the all-drive index (P4.5) | 180 MB |
+
+The everyday number is only ~5 MB under the budget, and a new install stays at ~270 MB until it restarts. Ways to
+win room back: run the first scan in a short-lived child process, so its memory goes back to the OS; trim what loads at
+start. `meteorjson` (LangChain's patched fork of `orjson`, pulled in by `langsmith` and `langgraph-sdk` since
+2026-12-10) costs under 2 MB; its maintenance ends 2027-05-31.
 
 | Path | Responsibility |
 |---|---|

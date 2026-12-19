@@ -90,6 +90,23 @@ def test_smoke_env_uses_desktop_mode_and_a_throwaway_home(tmp_path):
     assert env["HOME"] == env["USERPROFILE"] == str(tmp_path)
 
 
+def test_seeded_home_starts_like_an_install_that_finished_its_first_scan(tmp_path, monkeypatch):
+    # The smoke test must measure idle RAM, not the first scan of every fixed drive (app/core/file_search.py skips
+    # registering drives when roots exist and the first scan when files are indexed).
+    from app.core.search_paths import search_db_path
+    from app.search.index import FileIndex
+
+    build.seed_file_index(tmp_path)
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))  # what the sidecar sees with smoke_env(home)
+    index = FileIndex(search_db_path())
+    try:
+        assert [Path(root.path) for root in index.roots()] == [tmp_path / "files"]
+        assert index.stats().files >= 1
+    finally:
+        index.close()
+
+
 def test_build_files_are_where_the_script_expects_them():
     assert build.SPEC_FILE.is_file()
     assert (BACKEND / "packaging" / "atomcrewd.py").is_file()

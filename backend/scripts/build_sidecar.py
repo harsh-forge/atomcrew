@@ -3,7 +3,9 @@
 Freezes the backend with PyInstaller (packaging/atomcrewd.spec, one-dir), copies the folder to
 apps/desktop/src-tauri/binaries/atomcrewd/ (bundled by `tauri.sidecar.conf.json`), then starts it the way the shell does
 (`serve --port N --handshake --exit-with-parent`, desktop mode) and reports the budgets: size on disk, start to
-`/health`, idle RAM, exit after stdin closes. Run from backend/ with the build venv's Python (Python 3.11):
+`/health`, idle RAM, exit after stdin closes. Idle RAM is measured as on every start after the first: the throwaway
+home gets a small, already scanned file index first, because a new install scans every fixed drive in the background
+(minutes, ~340 MB while it runs; docs/DESKTOP.md "Idle memory"). Run from backend/ with the build venv's Python (Python 3.11):
 
     python scripts/build_sidecar.py            # build + copy + smoke test
     python scripts/build_sidecar.py --no-build # smoke-test the last build again
@@ -28,6 +30,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.core import brand
+from app.core.search_paths import SEARCH_DB
+from app.search.index import FileIndex
 
 logger = logging.getLogger("build_sidecar")
 
@@ -119,6 +123,7 @@ def smoke_test(executable: Path) -> SmokeResult:
     """Starts the sidecar like the shell (SPEC-P1.3) against a throwaway data root and measures it."""
     port = free_port()
     with tempfile.TemporaryDirectory(prefix=f"{SIDECAR_NAME}-smoke-", ignore_cleanup_errors=True) as home:
+        seed_file_index(Path(home))
         started = time.perf_counter()
         process = subprocess.Popen([str(executable), "serve", "--port", str(port), "--handshake",
                                     "--exit-with-parent"], env=smoke_env(home), stdin=subprocess.PIPE,
@@ -140,6 +145,23 @@ def smoke_test(executable: Path) -> SmokeResult:
                 process.kill()
                 process.wait()
     return SmokeResult(startup_s=startup_s, idle_ram_mb=idle_ram_mb, exit_s=exit_s)
+
+
+def seed_file_index(home: Path) -> None:
+    """Gives the throwaway home a scanned filename index of one small folder, so the sidecar starts like an install
+    that has finished its first scan: with roots registered it adds no drives, with files indexed it starts no full
+    scan (app/core/file_search.py). Without this, idle RAM would measure the first scan of every fixed drive."""
+    data_dir = home / brand.HOME_DIRNAME / "data"  # Platform.data_dir() under this HOME (app/platform/base.py)
+    data_dir.mkdir(parents=True)
+    folder = home / "files"
+    folder.mkdir()
+    (folder / "note.txt").write_text("smoke test", encoding="utf-8")
+    index = FileIndex(data_dir / SEARCH_DB)
+    try:
+        index.add_root(str(folder))
+        index.scan()
+    finally:
+        index.close()
 
 
 def _dump_stacks(process: subprocess.Popen[str]) -> None:

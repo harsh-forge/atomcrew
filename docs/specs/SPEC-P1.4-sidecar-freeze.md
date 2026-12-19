@@ -35,7 +35,8 @@ re-measure it after a real install on a quiet machine.
   → copied to `apps/desktop/src-tauri/binaries/atomcrewd/` (gitignored) → smoke test. `--no-build` re-tests the last
   build. Exit 0 only if every check passes and idle memory is under 200 MB.
 - **Smoke test** (what the shell does): `atomcrewd serve --port N --handshake --exit-with-parent` with
-  `ATOMCREW_MODE=desktop` and a throwaway `HOME`/`USERPROFILE` (data root), handshake line valid (event, port, token),
+  `ATOMCREW_MODE=desktop` and a throwaway `HOME`/`USERPROFILE` (data root) holding a small scanned file index (so
+  the first all-drive scan of a new install is not measured as idle; DESKTOP.md "Idle memory"), handshake line valid (event, port, token),
   `GET /health` 200, 10 s idle, memory of the process tree, close stdin, exit code 0 within 10 s.
 - **Bundle:** `src-tauri/tauri.sidecar.conf.json` maps `binaries/atomcrewd` → `atomcrewd` (`bundle.resources`); merged
   only for release builds: `pnpm --filter desktop tauri build --config src-tauri/tauri.sidecar.conf.json`. It is not in
