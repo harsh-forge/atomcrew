@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use crate::brand;
 
-/// Resolution order: the `AGENTOS_SIDECAR` override, the bundled sidecar next to the shell (P1.4), then the
+/// Resolution order: the `ATOMCREW_SIDECAR` override, the bundled sidecar next to the shell (P1.4), then the
 /// CLI on PATH (`pip install -e backend`). Debug builds fall back to the repo checkout instead (`dev_checkout`).
 pub fn resolve_program(env_override: Option<PathBuf>, bundled: Option<PathBuf>) -> PathBuf {
     env_override
@@ -14,7 +14,7 @@ pub fn resolve_program(env_override: Option<PathBuf>, bundled: Option<PathBuf>) 
 }
 
 /// The bundled sidecar if it exists: the PyInstaller one-dir build that `tauri.sidecar.conf.json` installs as the
-/// resource folder `agentosd/` (SPEC-P1.4). Where the bundler puts resources depends on the installer format.
+/// resource folder `atomcrewd/` (SPEC-P1.4). Where the bundler puts resources depends on the installer format.
 pub fn bundled_sidecar(exe: &Path) -> Option<PathBuf> {
     let name = format!("{}{}", brand::SIDECAR_NAME, std::env::consts::EXE_SUFFIX);
     resource_dirs(exe)
@@ -106,7 +106,7 @@ mod tests {
     #[test]
     fn override_wins_then_bundled_then_cli() {
         let over = PathBuf::from("/dev/backend");
-        let bundled = PathBuf::from("/app/agentosd");
+        let bundled = PathBuf::from("/app/atomcrewd");
         assert_eq!(resolve_program(Some(over.clone()), Some(bundled.clone())), over);
         assert_eq!(resolve_program(Some(PathBuf::new()), Some(bundled.clone())), bundled);
         assert_eq!(resolve_program(None, Some(bundled.clone())), bundled);
@@ -115,7 +115,7 @@ mod tests {
 
     #[test]
     fn bundled_sidecar_is_the_one_dir_build_next_to_the_shell() {
-        let root = std::env::temp_dir().join(format!("agentos-bundled-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("atomcrew-bundled-{}", std::process::id()));
         let folder = root.join(brand::SIDECAR_NAME);
         std::fs::create_dir_all(&folder).expect("temp dir");
         let shell = root.join(format!("desktop{}", std::env::consts::EXE_SUFFIX));
@@ -131,7 +131,7 @@ mod tests {
     fn bundled_sidecar_is_found_in_mac_and_linux_resource_folders() {
         let name = format!("{}{}", brand::SIDECAR_NAME, std::env::consts::EXE_SUFFIX);
         for (case, resources) in [("mac", vec!["Resources"]), ("linux", vec!["lib", brand::DISPLAY_NAME])] {
-            let root = std::env::temp_dir().join(format!("agentos-res-{case}-{}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("atomcrew-res-{case}-{}", std::process::id()));
             let folder = resources.iter().fold(root.clone(), |p, part| p.join(part)).join(brand::SIDECAR_NAME);
             std::fs::create_dir_all(&folder).expect("temp dir");
             std::fs::create_dir_all(root.join("bin")).expect("bin dir");
@@ -145,6 +145,6 @@ mod tests {
     #[test]
     fn args_ask_for_handshake_and_exit_with_parent() {
         assert_eq!(args(4321), ["serve", "--port", "4321", "--handshake", "--exit-with-parent"]);
-        assert!(envs().contains(&("AGENTOS_MODE".to_string(), "desktop".to_string())));
+        assert!(envs().contains(&("ATOMCREW_MODE".to_string(), "desktop".to_string())));
     }
 }

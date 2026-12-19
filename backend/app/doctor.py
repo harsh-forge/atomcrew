@@ -1,4 +1,4 @@
-"""`agentos doctor` (SPEC-P7.3): diagnostics that run without the daemon and print a fix for every problem.
+"""`atomcrew doctor` (SPEC-P7.3): diagnostics that run without the daemon and print a fix for every problem.
 
 Design reference: OpenJarvis `cli/doctor_cmd.py` (one result per check, checks in parallel, table or JSON); no code
 copied. Never imports `app.core.config`: doctor must still run when desktop setup fails (e.g. no keychain), so
@@ -285,7 +285,7 @@ def default_env(platform: Platform | None = None, environ: dict[str, str] | None
     setting = {**defaults, **environ}.get
     return DoctorEnv(
         platform=platform, config_file=platform.config_file(), data_dir=data_dir,
-        database_url=setting("DATABASE_URL") or f"sqlite:///{(data_dir / f'{brand.NAME}.db').as_posix()}",
+        database_url=setting("DATABASE_URL") or f"sqlite:///{platform.database_file().as_posix()}",
         ollama_base_url=setting("OLLAMA_BASE_URL") or "http://127.0.0.1:11434",
         extension_roots=default_roots(default_builtin_dir(), platform), environ=environ,
     )

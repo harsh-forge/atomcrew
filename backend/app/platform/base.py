@@ -4,7 +4,7 @@ Features never call Windows/macOS/Linux APIs directly. They call `current()` (ap
 the implementation for this OS. Anything an OS doesn't support yet returns an `Unsupported` value instead of
 raising, so a segment can show "not available on this OS" rather than crash.
 
-v0.1 (this skeleton): AgentOS folders and the OS keychain. Later releases fill in the per-OS methods below
+v0.1 (this skeleton): the app's folders and the OS keychain. Later releases fill in the per-OS methods below
 (v0.3 Windows, v1.2 macOS, v1.3 Linux).
 """
 from __future__ import annotations
@@ -14,9 +14,11 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from app.core import brand
+from app.platform import legacy
 from app.platform.sandbox import SandboxResult, SandboxRun
 
 KEYCHAIN_SERVICE = brand.KEYCHAIN_SERVICE
+LEGACY_KEYCHAIN_SERVICES = brand.LEGACY_NAMES  # read (and copied to the new name) when the new entry is missing
 
 
 @dataclass(frozen=True)
@@ -48,16 +50,22 @@ class Platform:
 
     # --- App folders: ~/.<name>/ on every OS (vision §4.1.9; name from app/core/brand.py, D-31) ---------------
     def home_dir(self) -> Path:
-        return Path.home() / brand.HOME_DIRNAME
+        """~/.<NAME>/; on the first start after a rename, the old ~/.<old name>/ is moved here (app/platform/legacy.py)."""
+        parent = Path.home()
+        return legacy.adopt_home(parent / brand.HOME_DIRNAME, legacy.legacy_homes(parent))
 
     def data_dir(self) -> Path:
         return self.home_dir() / "data"
+
+    def database_file(self) -> Path:
+        """The desktop SQLite database: data/<NAME>.db."""
+        return legacy.database_file(self.data_dir())
 
     def config_file(self) -> Path:
         return self.home_dir() / "config.toml"
 
     def ensure_dirs(self) -> Path:
-        """Creates ~/.agentos/data (user-only permissions where the OS supports it) and returns the data dir."""
+        """Creates ~/.<NAME>/data (user-only permissions where the OS supports it) and returns the data dir."""
         data = self.data_dir()
         data.mkdir(parents=True, exist_ok=True)
         if sys.platform != "win32":  # on Windows the profile folder is already private to the user
@@ -70,9 +78,23 @@ class Platform:
         if isinstance(keyring, Unsupported):
             return keyring
         try:
-            return keyring.get_password(KEYCHAIN_SERVICE, name)
+            value = keyring.get_password(KEYCHAIN_SERVICE, name)
+            if value is None:
+                value = self._adopt_legacy_secret(keyring, name)
+            return value
         except Exception as e:  # no backend (e.g. headless Linux without Secret Service), locked keychain, ...
             return Unsupported("keychain", self.name, str(e) or type(e).__name__)
+
+    @staticmethod
+    def _adopt_legacy_secret(keyring, name: str) -> str | None:
+        """An entry stored under an older product name: copied to the current one (the old entry stays until
+        `wipe` or `delete_secret`)."""
+        for service in LEGACY_KEYCHAIN_SERVICES:
+            value = keyring.get_password(service, name)
+            if value is not None:
+                keyring.set_password(KEYCHAIN_SERVICE, name, value)
+                return value
+        return None
 
     def set_secret(self, name: str, value: str) -> None | Unsupported:
         keyring = self._keyring()
@@ -88,12 +110,13 @@ class Platform:
         keyring = self._keyring()
         if isinstance(keyring, Unsupported):
             return keyring
-        try:
-            keyring.delete_password(KEYCHAIN_SERVICE, name)
-        except Exception as e:
-            if type(e).__name__ == "PasswordDeleteError":  # nothing stored: already deleted
-                return None
-            return Unsupported("keychain", self.name, str(e) or type(e).__name__)
+        for service in (KEYCHAIN_SERVICE, *LEGACY_KEYCHAIN_SERVICES):  # a deleted secret must not come back
+            try:
+                keyring.delete_password(service, name)
+            except Exception as e:
+                if type(e).__name__ == "PasswordDeleteError":  # nothing stored: already deleted
+                    continue
+                return Unsupported("keychain", self.name, str(e) or type(e).__name__)
         return None
 
     def _keyring(self):

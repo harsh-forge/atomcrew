@@ -1,8 +1,8 @@
-"""Desktop mode (AGENTOS_MODE=desktop): the backend as a private local daemon (vision §4.1, D-1, D-5, D-18).
+"""Desktop mode (ATOMCREW_MODE=desktop): the backend as a private local daemon (vision §4.1, D-1, D-5, D-18).
 
-- Settings: ~/.agentos/config.toml supplies defaults (environment variables still win). Secrets are never read
+- Settings: ~/.atomcrew/config.toml supplies defaults (environment variables still win). Secrets are never read
   from it: keys that look like secrets are ignored with a warning.
-- Storage: SQLite in ~/.agentos/data/agentos.db unless DATABASE_URL is set.
+- Storage: SQLite in ~/.atomcrew/data/atomcrew.db unless DATABASE_URL is set.
 - Secrets: LLM keys come from the OS keychain; JWT_SECRET_KEY and ENCRYPTION_KEY are generated on first start and
   kept there.
 - Identity: one fixed local user. Every request needs the local token (also in the keychain), checked in
@@ -101,7 +101,7 @@ def apply(environ: MutableMapping[str, str] | None = None, platform=None,
                        f"nested tables are not supported)")
     for name, value in values.items():
         environ.setdefault(name, value)
-    environ.setdefault("DATABASE_URL", f"sqlite:///{(data_dir / f'{brand.NAME}.db').as_posix()}")
+    environ.setdefault("DATABASE_URL", f"sqlite:///{platform.database_file().as_posix()}")
     environ.setdefault("UPLOAD_DIR", str(data_dir / "uploads"))
     environ.setdefault("EMBEDDING_CACHE_DIR", str(data_dir / "models"))
     if not environ.get("DEFAULT_TIMEZONE"):  # a desktop app lives where its computer is; Settings still wins

@@ -5,7 +5,8 @@ packages, build and packaging files, extensions and CI. Every tracked file that 
 (`brand.NAME`, any case) must match one entry of PLACES, so the rename checklist cannot go stale. Docs and Markdown
 are left out: the rename rewrites prose by search and replace, keeping the decision log and the Done log as history.
 
-    python scripts/brand_places.py           # the rename checklist, grouped; exit 1 on a file missing from PLACES
+    python scripts/brand_places.py                 # the rename checklist, grouped; exit 1 on a file missing from PLACES
+    python scripts/brand_places.py --name agentos  # what still holds the old name (P7.4b, AgentOS -> AtomCrew)
 """
 from __future__ import annotations
 
@@ -44,12 +45,12 @@ class Place:
 PLACES: tuple[Place, ...] = (
     # name constants and manifests
     Place("apps/desktop/src-tauri/src/brand.rs", BRAND, "ENV_PREFIX, CLI_NAME, SIDECAR_NAME, DISPLAY_NAME"),
-    Place("packages/shared/src/brand.ts", BRAND, "BRAND.name (the `agentos_thread_` key in its comment is stored)"),
+    Place("packages/shared/src/brand.ts", BRAND, "BRAND.name (the old name in its comment: stored keys, history)"),
     Place("apps/desktop/src-tauri/tauri.conf.json", BRAND,
           "productName, window title, identifier (= brand.APP_IDENTIFIER: a new identifier is a new app data folder)"),
     Place("apps/desktop/src-tauri/Cargo.toml", BRAND, "description"),
     Place("backend/pyproject.toml", BRAND, "`name` and the `[project.scripts]` command (TOML cannot read brand.py)"),
-    Place("NOTICE", BRAND, "product line"),
+    Place("NOTICE", BRAND, "product line (and the former name)"),
     Place("backend/.env.example", BRAND, "<ENV_PREFIX>_MODE, data folder examples"),
     # build, packaging and the sidecar
     Place("apps/desktop/src-tauri/src/sidecar/command.rs", BUILD, "sidecar path and the temp-folder prefix"),
@@ -59,11 +60,12 @@ PLACES: tuple[Place, ...] = (
     Place("backend/scripts/build_sidecar.py", BUILD, "sidecar build"),
     Place(".github/workflows/ci.yml", BUILD, "sidecar build and artifact names"),
     Place(".github/workflows/release.yml", BUILD, "release title `<name> v<version>`"),
-    Place(".gitignore", BUILD, "built sidecar folder"),
+    Place(".gitignore", BUILD, "built sidecar folder (`AGENTOS_PROJECT_DESCRIPTION.md` is a local notes file: keep)"),
     Place("backend/Dockerfile", BUILD, "image user and labels"),
     Place("frontend/Dockerfile", BUILD, "image label"),
-    Place("docker-compose.yml", BUILD, "service, volume and database names (a new DB name needs a data move)"),
-    Place("extensions/*/server/*/__main__.py", BUILD, "docstring: `agentosd ext-run`"),
+    Place("docker-compose.yml", STORED,
+          "header comment; the Postgres user / database `agentos` is kept (a new DB name needs a data move)"),
+    Place("extensions/*/server/*/__main__.py", BUILD, "docstring: `<sidecar> ext-run`"),
     # stored data and ids
     Place("extensions/*/manifest.json", STORED,
           "`publisher`: the signing identity of the built-in extensions; a new one needs new signatures (P3.2)"),
@@ -73,12 +75,12 @@ PLACES: tuple[Place, ...] = (
     Place("apps/desktop/src/features/appearance/preferences.ts", STORED, "localStorage key `agentos.appearance`"),
     Place("apps/desktop/src/features/home/HomeWidgets.tsx", STORED, "localStorage key `agentos.home.widgets`"),
     Place("apps/desktop/src/test/api.tsx", STORED, "test fixture paths"),
-    Place("apps/desktop/e2e/*", STORED, "localStorage key `agentos.appearance`; the expected welcome heading"),
+    Place("apps/desktop/e2e/*", STORED, "localStorage key `agentos.appearance` (keep); the expected welcome heading (rename)"),
     # the repository URL
     Place(".github/ISSUE_TEMPLATE/config.yml", REPO_URL, "links to the repository"),
     Place("apps/desktop/src-tauri/tauri.updater.conf.json", REPO_URL, "update feed URL (installed apps keep the old one)"),
     Place("frontend/src/env.ts", REPO_URL, "install link default"),
-    Place("frontend/.env.example", REPO_URL, "install link, product name"),
+    Place("frontend/.env.example", REPO_URL, "install link (repository), product name (rename)"),
     Place("site/app.js", REPO_URL, "`REPO`: the releases the download page lists"),
     # prose
     Place(".github/ISSUE_TEMPLATE/bug_report.yml", PROSE, "questions and placeholders"),

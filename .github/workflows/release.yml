@@ -32,7 +32,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" --draft --title "AgentOS $GITHUB_REF_NAME" --generate-notes
+          gh release create "$GITHUB_REF_NAME" --draft --title "AtomCrew $GITHUB_REF_NAME" --generate-notes
           # The numeric id is the last part of the release's API URL (a draft is not found by tag)
           id=$(gh release view "$GITHUB_REF_NAME" --json apiUrl --jq '.apiUrl | split("/") | last')
           if [ -z "$id" ]; then echo "::error::Could not read the new release's id"; exit 1; fi
@@ -70,7 +70,7 @@ jobs:
           security unlock-keychain -p ci build.keychain
           security set-keychain-settings build.keychain   # no auto-lock
 
-      # The backend, frozen with PyInstaller into src-tauri/binaries/agentosd (SPEC-P1.4) and smoke-tested
+      # The backend, frozen with PyInstaller into src-tauri/binaries/atomcrewd (SPEC-P1.4) and smoke-tested
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"

@@ -1,6 +1,6 @@
-# Contributing to AgentOS Core
+# Contributing to AtomCrew Core
 
-Thanks for helping. AgentOS is a local-first, multi-agent assistant: a FastAPI + LangGraph backend (`backend/`) and
+Thanks for helping. AtomCrew is a local-first, multi-agent assistant: a FastAPI + LangGraph backend (`backend/`) and
 a React + Vite frontend (`frontend/`). Small, focused pull requests are the easiest to review.
 
 ## Find your way around

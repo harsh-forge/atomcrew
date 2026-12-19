@@ -27,7 +27,7 @@ test('every destination has a distinct scene and the original Home stays clear',
   const nav = page.getByRole('navigation', { name: 'Main' })
   const scene = page.getByTestId('workspace-scene')
 
-  await expect(page.getByRole('heading', { name: 'Welcome to AgentOS' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome to AtomCrew' })).toBeVisible()
   await expect(scene).toHaveCount(0)
 
   for (const [label, id, motif] of destinations) {
@@ -42,7 +42,7 @@ test('every destination has a distinct scene and the original Home stays clear',
   }
 
   await nav.getByRole('button', { name: 'Home', exact: true }).click()
-  await expect(page.getByRole('heading', { name: 'Welcome to AgentOS' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Welcome to AtomCrew' })).toBeVisible()
   await expect(scene).toHaveCount(0)
 })
 

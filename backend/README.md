@@ -1,13 +1,13 @@
-# AgentOS Backend (`backend`)
+# AtomCrew Backend (`backend`)
 
-FastAPI + LangGraph backend for AgentOS: a supervisor agent routes requests to research, coder, vision,
+FastAPI + LangGraph backend for AtomCrew: a supervisor agent routes requests to research, coder, vision,
 Gmail and Calendar agents; risky actions pause for human approval.
 
 ```bash
 pip install -r requirements-dev.txt
 cp .env.example .env          # fill in the required values
 uvicorn app.main:app --reload --port 10000
-# or: pip install -e . && agentos serve --reload
+# or: pip install -e . && atomcrew serve --reload
 pytest                        # 46 tests, no API keys needed
 ```
 

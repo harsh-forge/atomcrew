@@ -1,7 +1,7 @@
-"""Builds the desktop sidecar `agentosd` and smoke-tests it (SPEC-P1.4).
+"""Builds the desktop sidecar `atomcrewd` and smoke-tests it (SPEC-P1.4).
 
-Freezes the backend with PyInstaller (packaging/agentosd.spec, one-dir), copies the folder to
-apps/desktop/src-tauri/binaries/agentosd/ (bundled by `tauri.sidecar.conf.json`), then starts it the way the shell does
+Freezes the backend with PyInstaller (packaging/atomcrewd.spec, one-dir), copies the folder to
+apps/desktop/src-tauri/binaries/atomcrewd/ (bundled by `tauri.sidecar.conf.json`), then starts it the way the shell does
 (`serve --port N --handshake --exit-with-parent`, desktop mode) and reports the budgets: size on disk, start to
 `/health`, idle RAM, exit after stdin closes. Run from backend/ with the build venv's Python (Python 3.11):
 
@@ -33,9 +33,9 @@ logger = logging.getLogger("build_sidecar")
 
 SIDECAR_NAME = f"{brand.NAME}d"  # must equal SIDECAR_NAME in apps/desktop/src-tauri/src/brand.rs (tested)
 BACKEND = Path(__file__).resolve().parents[1]
-SPEC_FILE = BACKEND / "packaging" / "agentosd.spec"
+SPEC_FILE = BACKEND / "packaging" / "atomcrewd.spec"
 BUILD_DIR = BACKEND / "build" / "sidecar"
-# The shell looks for <its folder>/agentosd/agentosd.exe (src-tauri/src/sidecar/command.rs, `bundled_sidecar`).
+# The shell looks for <its folder>/atomcrewd/atomcrewd.exe (src-tauri/src/sidecar/command.rs, `bundled_sidecar`).
 BUNDLED_DIR = BACKEND.parent / "apps" / "desktop" / "src-tauri" / "binaries" / SIDECAR_NAME
 
 STARTUP_TIMEOUT_S = 120.0  # the shell allows 60 s (SPEC-P1.3); a cold first start on a CI runner is slower
@@ -84,7 +84,7 @@ def exe_suffix() -> str:
 
 
 def sidecar_executable(folder: Path, suffix: str) -> Path:
-    """The executable inside a one-dir build: `<folder>/agentosd.exe` (its libraries sit in `<folder>/_internal`)."""
+    """The executable inside a one-dir build: `<folder>/atomcrewd.exe` (its libraries sit in `<folder>/_internal`)."""
     return folder / f"{SIDECAR_NAME}{suffix}"
 
 
@@ -143,7 +143,7 @@ def smoke_test(executable: Path) -> SmokeResult:
 
 
 def _dump_stacks(process: subprocess.Popen[str]) -> None:
-    """A hung sidecar prints every thread's stack on SIGUSR1 (packaging/agentosd.py), so the log shows where."""
+    """A hung sidecar prints every thread's stack on SIGUSR1 (packaging/atomcrewd.py), so the log shows where."""
     if process.poll() is None and hasattr(signal, "SIGUSR1"):
         process.send_signal(signal.SIGUSR1)
         time.sleep(2)  # let the dump reach the stderr reader
@@ -242,7 +242,7 @@ def _close_stdin_and_wait(process: subprocess.Popen[str]) -> float:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Build, install and smoke-test the agentosd sidecar.")
+    parser = argparse.ArgumentParser(description="Build, install and smoke-test the atomcrewd sidecar.")
     parser.add_argument("--no-build", action="store_true", help="smoke-test the last build without rebuilding")
     args = parser.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stdout)

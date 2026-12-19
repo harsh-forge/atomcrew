@@ -1,4 +1,4 @@
-"""The platform layer (app/platform): per-OS selection, AgentOS folders, keychain, Unsupported results."""
+"""The platform layer (app/platform): per-OS selection, the app folders, keychain, Unsupported results."""
 import re
 import sys
 from pathlib import Path
@@ -54,13 +54,13 @@ def test_each_os_gets_its_own_implementation():
     assert current() is current()  # cached
 
 
-def test_agentos_folders_live_in_the_home_directory(monkeypatch, tmp_path):
+def test_app_folders_live_in_the_home_directory(monkeypatch, tmp_path):
     monkeypatch.setattr(Path, "home", lambda: tmp_path)
     p = current()
-    assert p.home_dir() == tmp_path / ".agentos"
-    assert p.data_dir() == tmp_path / ".agentos" / "data"
-    assert p.config_file() == tmp_path / ".agentos" / "config.toml"
-    assert p.ensure_dirs() == tmp_path / ".agentos" / "data" and p.data_dir().is_dir()
+    assert p.home_dir() == tmp_path / ".atomcrew"
+    assert p.data_dir() == tmp_path / ".atomcrew" / "data"
+    assert p.config_file() == tmp_path / ".atomcrew" / "config.toml"
+    assert p.ensure_dirs() == tmp_path / ".atomcrew" / "data" and p.data_dir().is_dir()
     if sys.platform != "win32":
         assert (p.home_dir().stat().st_mode & 0o777) == 0o700
 
@@ -70,7 +70,7 @@ def test_keychain_round_trip(memory_keyring):
     assert p.get_secret("groq_api_key") is None
     assert p.set_secret("groq_api_key", "gsk_test") is None
     assert p.get_secret("groq_api_key") == "gsk_test"
-    assert memory_keyring.store == {("agentos", "groq_api_key"): "gsk_test"}  # namespaced under "agentos"
+    assert memory_keyring.store == {("atomcrew", "groq_api_key"): "gsk_test"}  # namespaced under the product name
     assert p.delete_secret("groq_api_key") is None
     assert p.delete_secret("groq_api_key") is None  # deleting twice is fine
     assert p.get_secret("groq_api_key") is None

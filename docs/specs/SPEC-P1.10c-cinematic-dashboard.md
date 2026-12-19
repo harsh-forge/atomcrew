@@ -3,7 +3,7 @@
 **Step:** P1.10c · **Status:** done · **FINAL_PLAN:** §1, §11
 
 ## Goal
-Opening the main AgentOS window plays a 2.5-second processor flyover and reveals a usable glass Home dashboard. AgentOS also shows Home when the intro is disabled or skipped.
+Opening the main AtomCrew window plays a 2.5-second processor flyover and reveals a usable glass Home dashboard. AtomCrew also shows Home when the intro is disabled or skipped.
 
 ## Flows and contract
 - The camera tilts and changes angle across a layered circuit board. Light travels from its central processor into raised holographic instruments. The final pose fades into Home. Reduced motion produces one still scene and no chime. Settings retains the intro and sound controls.

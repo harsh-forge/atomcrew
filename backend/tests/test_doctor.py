@@ -232,7 +232,7 @@ def test_default_env_reads_toml_defaults_without_config(tmp_path, monkeypatch):
     platform.config_file().write_text('ollama_base_url = "http://127.0.0.1:9999"\n', encoding="utf-8")
     env = doctor.default_env(platform, environ={})
     assert env.ollama_base_url == "http://127.0.0.1:9999"
-    assert env.database_url.endswith("/agentos.db") and env.data_dir == platform.data_dir()
+    assert env.database_url.endswith("/atomcrew.db") and env.data_dir == platform.data_dir()
     assert doctor.default_env(platform, environ={"OLLAMA_BASE_URL": "http://localhost:1"}).ollama_base_url \
         == "http://localhost:1"
 

@@ -14,8 +14,8 @@ root (`pnpm-workspace.yaml`: `apps/*`, `packages/*`; `frontend/` joins in P1.2).
 | `pnpm --filter desktop typecheck` | `tsc -b` on **TypeScript 7** (`typescript7` = `npm:typescript@7`); `typescript` 6 is kept only for typescript-eslint |
 | `pnpm --filter desktop exec vitest related --run <files>` | Tests for the files you changed only (RULEBOOK §7) |
 | `pnpm --filter desktop test:e2e` | Playwright against the production build (`e2e/`): home + 3D core, no console errors, no-lag budget (render p95, no long tasks, pause when hidden, still under reduced motion), keyboard nav. First time: `pnpm --filter desktop exec playwright install chromium` |
-| `agentos doctor [--json]` | Diagnostics without the daemon (SPEC-P7.3): Python, data folder + free space, `config.toml`, keychain, AI keys (names only), databases, migrations, Ollama, extensions, OS features; exit 1 on a failure. In an installed app the bundled sidecar takes the same command (`agentosd doctor`) |
-| `agentos wipe [--dry-run] [--yes]` | Deletes all local data (SPEC-P7.2): `~\.agentos`, the shell's WebView data (`%LOCALAPPDATA%\dev.agentos.desktop`) and every keychain entry the app wrote; shows the plan and asks for the word `wipe`; refuses while the app is running; also deletes the code sandbox profile (SPEC-P7.2b). Uninstalling keeps the data unless "Delete the application data" is ticked, which runs `agentosd wipe --yes` (`src-tauri/windows/hooks.nsh`) |
+| `atomcrew doctor [--json]` | Diagnostics without the daemon (SPEC-P7.3): Python, data folder + free space, `config.toml`, keychain, AI keys (names only), databases, migrations, Ollama, extensions, OS features; exit 1 on a failure. In an installed app the bundled sidecar takes the same command (`atomcrewd doctor`) |
+| `atomcrew wipe [--dry-run] [--yes]` | Deletes all local data (SPEC-P7.2): `~\.atomcrew`, the shell's WebView data (`%LOCALAPPDATA%\dev.atomcrew.desktop`) and every keychain entry the app wrote; shows the plan and asks for the word `wipe`; refuses while the app is running; also deletes the code sandbox profile (SPEC-P7.2b). Uninstalling keeps the data unless "Delete the application data" is ticked, which runs `atomcrewd wipe --yes` (`src-tauri/windows/hooks.nsh`) |
 | `cargo clippy --all-targets -- -D warnings` / `cargo test` | Rust checks, in `apps/desktop/src-tauri` (needs `dist/` built first) |
 
 ## Startup and visual identity
@@ -93,7 +93,7 @@ The eleven destinations beyond Home have animated backgrounds with different mot
 | `src-tauri/src/overlay.rs` | Radial menu window (SPEC-P6.1): label `radial`, transparent, always on top, not in the taskbar; built on the first press, then shown at the pointer (`centered_at`, inside the monitor's work area, DPI-aware) or hidden; hides on focus loss / close; `choose` validates a `RadialTarget`, shows `main` and emits `radial://open` to it; failure → toggles the main window |
 | `src-tauri/src/tray.rs` | System tray: Show, backend state, launch-at-login, Quit; native autostart state (SPEC-P1.5) |
 | `src-tauri/src/sidecar/mod.rs` | `Supervisor` (SPEC-P1.3): launch → handshake → `/health` → `ready`; crash → back-off restart; 5 failures in 2 min → `failed` with reason + stderr tail; `stop()` closes stdin, waits 4 s, then ends the process tree. Status goes to an injected sink (Tauri event in the app, a recorder in tests) |
-| `src-tauri/src/sidecar/command.rs` | `Launcher`: `AGENTOS_SIDECAR` override → bundled `agentosd/agentosd.exe` next to the exe (one-dir, SPEC-P1.4) → (debug builds) `python -m app.cli` in the repo's `backend/` → `agentos` on PATH; piped stdio, kill-on-drop, no console window |
+| `src-tauri/src/sidecar/command.rs` | `Launcher`: `ATOMCREW_SIDECAR` override → bundled `atomcrewd/atomcrewd.exe` next to the exe (one-dir, SPEC-P1.4) → (debug builds) `python -m app.cli` in the repo's `backend/` → `atomcrew` on PATH; piped stdio, kill-on-drop, no console window |
 | `src-tauri/src/sidecar/job.rs` | Windows Job Object with `KILL_ON_JOB_CLOSE` (shell crash ⇒ backend tree dies); no-op elsewhere (`--exit-with-parent` covers it) |
 | `src-tauri/src/sidecar/{backoff,handshake,net,stderr}.rs` | Restart policy · handshake line parser · `free_port()` + raw-TCP `health_ok()` (no HTTP crate) · rolling 16 KB stderr tail (ported from OpenJarvis) |
 | `src-tauri/tauri.conf.json` | Window, CSP (`connect-src` only self, IPC and `http://127.0.0.1:*`), bundle. Rename touchpoint (D-31) |
@@ -104,7 +104,7 @@ The eleven destinations beyond Home have animated backgrounds with different mot
 | `packages/shared/src/brand.ts` | `BRAND` for every TS app (D-31) |
 | `packages/shared/src/tokens.css` | Design tokens (light + dark), keyframes, reduced motion. Taken from `frontend/src/index.css` |
 
-## Packaging the backend sidecar (`agentosd`)
+## Packaging the backend sidecar (`atomcrewd`)
 
 For an NSIS installer, build the sidecar as below, write the licence notices with
 `backend\.venv-sidecar\Scripts\python scripts/third_party_licenses.py` (the same Python, so the list matches what
@@ -118,14 +118,14 @@ program files are removed while the user data directory is retained; uninstall a
 data" ticked and verify the data is gone (SPEC-P7.2b). Do not use valuable data for a smoke test.
 
 The release build ships the backend frozen with PyInstaller as a **one-dir** build (SPEC-P1.4, D-44): the folder
-`agentosd/` (`agentosd.exe` + `_internal/`) is installed next to the shell, and `bundled_sidecar()` finds
-`<shell folder>/agentosd/agentosd.exe`. Debug builds keep running the repo's backend.
+`atomcrewd/` (`atomcrewd.exe` + `_internal/`) is installed next to the shell, and `bundled_sidecar()` finds
+`<shell folder>/atomcrewd/atomcrewd.exe`. Debug builds keep running the repo's backend.
 
 ```
 cd backend
 py -3.11 -m venv .venv-sidecar                       # Python 3.11 (D-43); gitignored
 .venv-sidecar\Scripts\python -m pip install -r packaging/requirements-build.txt
-.venv-sidecar\Scripts\python -m pip install --no-deps -e .   # package metadata for `agentosd --version`
+.venv-sidecar\Scripts\python -m pip install --no-deps -e .   # package metadata for `atomcrewd --version`
 .venv-sidecar\Scripts\python scripts/build_sidecar.py         # freeze (~3-5 min) + copy + smoke test
 .venv-sidecar\Scripts\python scripts/build_sidecar.py --no-build   # smoke-test the last build again
 .venv-sidecar\Scripts\python ../scripts/third_party_licenses.py  # THIRD_PARTY_LICENSES.txt for the bundle (~2 min)
@@ -137,17 +137,17 @@ a temporary data root (on macOS CI the runner's real home, so the keychain is fo
 against 200 MB: private memory on Windows, USS on macOS/Linux; over budget fails on Windows and only warns on macOS
 (~210 MB) and Linux until their memory is trimmed. A hung sidecar prints every thread's stack on `SIGUSR1`, which the
 smoke test sends before giving up. CI job `sidecar` (windows-latest) builds it and uploads
-`binaries/` as the artifact `agentosd-windows`. Output in `backend/build/` and `src-tauri/binaries/` is never
+`binaries/` as the artifact `atomcrewd-windows`. Output in `backend/build/` and `src-tauri/binaries/` is never
 committed. Numbers (one-dir vs one-file): [specs/SPEC-P1.4](specs/SPEC-P1.4-sidecar-freeze.md).
 
 | Path | Responsibility |
 |---|---|
-| `backend/packaging/agentosd.py` | Frozen entry point (`freeze_support()` → `app.cli.main`) |
-| `backend/packaging/agentosd.spec` | What goes in: all `app.*` modules, migrations as source, `pricing.json`, dist metadata; what stays out: dev tools, pywin32 LGPL parts, Postgres/Redis, unused Google discovery documents |
+| `backend/packaging/atomcrewd.py` | Frozen entry point (`freeze_support()` → `app.cli.main`) |
+| `backend/packaging/atomcrewd.spec` | What goes in: all `app.*` modules, migrations as source, `pricing.json`, dist metadata; what stays out: dev tools, pywin32 LGPL parts, Postgres/Redis, unused Google discovery documents |
 | `backend/packaging/requirements-build.txt` | Runtime pins + PyInstaller (build tool only) |
-| `src-tauri/tauri.sidecar.conf.json` | `bundle.resources`: `binaries/agentosd` → `agentosd` and `binaries/THIRD_PARTY_LICENSES.txt` (written by `scripts/third_party_licenses.py`: every bundled Python, npm and Rust dependency with its licence text), merged with `--config` for release builds only |
+| `src-tauri/tauri.sidecar.conf.json` | `bundle.resources`: `binaries/atomcrewd` → `atomcrewd` and `binaries/THIRD_PARTY_LICENSES.txt` (written by `scripts/third_party_licenses.py`: every bundled Python, npm and Rust dependency with its licence text), merged with `--config` for release builds only |
 | `src-tauri/tauri.updater.conf.json` | SPEC-P7.1: `createUpdaterArtifacts`, `plugins.updater` (`pubkey`: the owner's public key, empty in the repo; GitHub Releases endpoint; `requireSignedVersion`; passive install), merged with `--config` for releases only |
-| `src-tauri/windows/hooks.nsh` | NSIS `installerHooks` (SPEC-P7.2b): `NSIS_HOOK_PREUNINSTALL` runs `agentosd wipe --yes` when "Delete the application data" is ticked and it is not an update, after `CheckIfAppIsRunning` |
+| `src-tauri/windows/hooks.nsh` | NSIS `installerHooks` (SPEC-P7.2b): `NSIS_HOOK_PREUNINSTALL` runs `atomcrewd wipe --yes` when "Delete the application data" is ticked and it is not an update, after `CheckIfAppIsRunning` |
 
 ## Releases and updates (SPEC-P7.1, D-51)
 
@@ -174,8 +174,8 @@ and installs after asking. Builds without the owner's public key (dev builds, th
    pnpm --filter desktop tauri build --bundles nsis --config src-tauri/tauri.sidecar.conf.json --config src-tauri/tauri.updater.conf.json
    Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
    ```
-   Output in `apps/desktop/src-tauri/target/release/bundle/nsis/`: `AgentOS_<v>_x64-setup.exe` and
-   `AgentOS_<v>_x64-setup.exe.sig`.
+   Output in `apps/desktop/src-tauri/target/release/bundle/nsis/`: `AtomCrew_<v>_x64-setup.exe` and
+   `AtomCrew_<v>_x64-setup.exe.sig`.
 3. Write `latest.json` (the `signature` is the whole text of the `.sig` file; `version` must equal the built version,
    the app refuses a mismatch because `requireSignedVersion` is on):
    ```json
@@ -185,14 +185,14 @@ and installs after asking. Builds without the owner's public key (dev builds, th
      "pub_date": "2026-12-20T10:00:00Z",
      "platforms": {
        "windows-x86_64": {
-         "signature": "<content of AgentOS_0.2.0_x64-setup.exe.sig>",
-         "url": "https://github.com/Harsh28-raj/agentos-core/releases/download/v0.2.0/AgentOS_0.2.0_x64-setup.exe"
+         "signature": "<content of AtomCrew_0.2.0_x64-setup.exe.sig>",
+         "url": "https://github.com/Harsh28-raj/agentos-core/releases/download/v0.2.0/AtomCrew_0.2.0_x64-setup.exe"
        }
      }
    }
    ```
 4. Publish a normal (not draft, not pre-release) release `v0.2.0` with both files:
-   `gh release create v0.2.0 "<path>\AgentOS_0.2.0_x64-setup.exe" latest.json --title "v0.2.0" --notes "..."`.
+   `gh release create v0.2.0 "<path>\AtomCrew_0.2.0_x64-setup.exe" latest.json --title "v0.2.0" --notes "..."`.
 5. Check: on a machine with the previous signed version, Settings → Updates → Check for updates → Install and restart.
 
 **Automated release (all three OSes)**: full guide in [RELEASING.md](RELEASING.md). In short:
@@ -201,7 +201,7 @@ sidecar and the installers on Windows (NSIS `.exe`), macOS (`.dmg`, Apple silico
 `.AppImage`), publishes the release, and **deletes every release and tag but the newest two** (current + previous).
 With the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` set it also adds
 the signed updater files and `latest.json`. macOS and Windows builds are not code-signed, so first launch warns.
-The shell finds the bundled sidecar next to its exe, in `Contents/Resources` (macOS) or `../lib/AgentOS` (Linux).
+The shell finds the bundled sidecar next to its exe, in `Contents/Resources` (macOS) or `../lib/AtomCrew` (Linux).
 
 **Download site**: `site/` (static, same look as the app) deploys to GitHub Pages via `.github/workflows/pages.yml`
 on a push that changes it. It reads the newest two releases live from the GitHub API, so releases need no redeploy.

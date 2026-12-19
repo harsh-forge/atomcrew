@@ -1,4 +1,4 @@
-/* Page themes share the AgentOS spectrum while making each destination easy to recognize. */
+/* Page themes share the AtomCrew spectrum while making each destination easy to recognize. */
 import type { CSSProperties } from 'react'
 
 export const SCENES = {

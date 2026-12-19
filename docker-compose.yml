@@ -1,4 +1,4 @@
-# Run the whole of AgentOS locally:   docker compose up --build
+# Run the whole of AtomCrew (server mode) locally:   docker compose up --build
 #   frontend  http://localhost:8080
 #   backend   http://localhost:10000   (API docs at /docs)
 # Secrets (GROQ_API_KEY, Google OAuth, ...) are read from backend/.env at runtime and never baked

@@ -500,3 +500,17 @@ text instead. SPEC-P4.4.
 file-search text and cost quota. Alternatives rejected: the model on every keystroke (latency, cost, privacy), no
 model at all (misses "the slides I made for the board in March"), trusting the model's output as filters (it could
 invent words or dates and silently hide files).
+
+## D-56 The product is AtomCrew; an AgentOS install is adopted, not reset (2026-12-19)
+**Decision:** The owner named the product **AtomCrew** (P7.4b, D-31): `brand.NAME = "atomcrew"`, display name
+"AtomCrew", env prefix `ATOMCREW_`, sidecar `atomcrewd`, Tauri identifier `dev.atomcrew.desktop`. The old name is
+kept in `brand.LEGACY_*`: `AGENTOS_*` variables still work, the first start moves `~/.agentos` to `~/.atomcrew` and
+renames `agentos.db` (with its -wal / -shm) to `atomcrew.db` (`app/platform/legacy.py`; a locked old folder is used
+in place until the next start), keychain entries under `agentos` are copied to `atomcrew` on first read and
+`delete_secret` removes both, and `wipe` also clears the old WebView folders and code-sandbox profile. Stored ids
+stay as they were (D-31 list, the extension publisher `agentos`, the Postgres user / database in docker-compose), and
+so do the GitHub repository name (`agentos-core`, the updater feed, the extension registry `agentos-extensions`).
+**Why:** a rename must not cost an existing install its index, history and keys. Alternatives rejected: a fresh start
+under the new name (loses data silently), keeping `~/.agentos` and the `agentos` keychain service for ever (the old
+name would leak into every path and error message), renaming the repository now (breaks the update feed of
+installed builds; the owner can do it later with the `repo` places of `brand_places.py`).

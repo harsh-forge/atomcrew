@@ -824,10 +824,11 @@ def test_84_turns_are_measured_and_reported(client, llms, make_user, calendar):
 
 
 def test_84_runs_are_tagged_for_tracing():
+    from app.core import brand
     from app.core.deps import CurrentUser
     from app.routers.chat import graph_config
     cfg = graph_config(CurrentUser(id="7", email="a@b.c"), "t1")
-    assert cfg["metadata"] == {"user_id": "7", "thread_id": "t1"} and "agentos" in cfg["tags"]
+    assert cfg["metadata"] == {"user_id": "7", "thread_id": "t1"} and brand.NAME in cfg["tags"]
 
 
 # ------------------------------------------------------------ #85 no extra worker after a complete answer

@@ -1,4 +1,4 @@
-"""The product name, in one place (D-31). "AgentOS" is a working name: it changes before the public launch.
+"""The product name, in one place (D-31). AtomCrew since P7.4b (2026-12-19); the working name was AgentOS.
 
 Everything user-facing reads from here: the CLI command, the ~/.<name>/ folder, the keychain service, environment
 variable prefixes, the API title and messages. A rename = these constants + `name` and `[project.scripts]` in
@@ -17,17 +17,19 @@ Also still literal because agent code is frozen until the create_agent evals: th
 Dependency-free on purpose: platform/ and the CLI import it before anything else.
 """
 
-NAME = "agentos"                  # CLI command, distribution name, ~/.<NAME>/, keychain service, DB file name
-DISPLAY_NAME = "AgentOS"          # shown to people
-ENV_PREFIX = "AGENTOS"            # environment variables: <ENV_PREFIX>_MODE, ...
-LEGACY_ENV_PREFIXES: tuple[str, ...] = ()  # after a rename, add the old prefix here so old variables keep working
+NAME = "atomcrew"                 # CLI command, distribution name, ~/.<NAME>/, keychain service, DB file name
+DISPLAY_NAME = "AtomCrew"         # shown to people
+ENV_PREFIX = "ATOMCREW"           # environment variables: <ENV_PREFIX>_MODE, ...
+LEGACY_ENV_PREFIXES: tuple[str, ...] = ("AGENTOS",)  # old prefixes keep working (current name first)
+LEGACY_NAMES: tuple[str, ...] = ("agentos",)  # older NAMEs: their ~/.<name>/ folder and keychain entries are adopted
 
 HOME_DIRNAME = f".{NAME}"
 KEYCHAIN_SERVICE = NAME
 TAGLINE = "local-first multi-agent assistant"
-APP_IDENTIFIER = "dev.agentos.desktop"  # the Tauri bundle identifier (tauri.conf.json; a test keeps them equal)
+APP_IDENTIFIER = f"dev.{NAME}.desktop"  # the Tauri bundle identifier (tauri.conf.json; a test keeps them equal)
+LEGACY_APP_IDENTIFIERS: tuple[str, ...] = tuple(f"dev.{name}.desktop" for name in LEGACY_NAMES)
 
 
 def env_names(suffix: str) -> list[str]:
-    """`MODE` -> ["AGENTOS_MODE", <legacy prefixes>...]: the current name first, old names as fallbacks."""
+    """`MODE` -> ["ATOMCREW_MODE", "AGENTOS_MODE"]: the current name first, old names as fallbacks."""
     return [f"{prefix}_{suffix}" for prefix in (ENV_PREFIX, *LEGACY_ENV_PREFIXES)]

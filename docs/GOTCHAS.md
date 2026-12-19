@@ -63,7 +63,7 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
   main thread on `supervisor.stop()`, whose final `Stopped` status went through the sink to `set_text`: tray → Quit
   hung forever (0 % CPU, hidden window so Windows still says "Responding"). Queue UI updates from background code
   with `app.run_on_main_thread(...)` (fire-and-forget). Unit tests can't see this: only a real Quit does.
-- **The installed app uses the real `~\.agentos` and keychain**, not a test folder: only program files go into the
+- **The installed app uses the real `~\.atomcrew` and keychain**, not a test folder: only program files go into the
   install folder.
 
 ## Extensions
@@ -125,7 +125,7 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
 - **Windows trims the working set of an idle process under memory pressure**: `rss` of the idle sidecar read 2 MB
   once. Budget checks use private committed memory (`memory_info().private`) on Windows.
 - **`googleapiclient` ships discovery documents for every Google API (~110 MB)**; the frozen app keeps only Gmail v1
-  and Calendar v3 (filtered in `agentosd.spec`). Add a document there when the app builds a new Google API.
+  and Calendar v3 (filtered in `atomcrewd.spec`). Add a document there when the app builds a new Google API.
 - **A folder named `backend/packaging/` must not get an `__init__.py`**: `backend/` is on `sys.path` in tests, so it
   would shadow the PyPI `packaging` library (pip, pytest and PyInstaller import it).
 - **The first start of a freshly copied sidecar folder is slow** (71 s on a loaded machine) while Defender scans 966
@@ -137,8 +137,8 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
   before writing the failure reason, or it says "closed its output" instead of "exited (code 3)".
 - **uvicorn writes access logs to stdout.** A sidecar whose stdout is a pipe nobody reads blocks once the pipe
   fills. The shell drains stdout after the handshake, and `--handshake` turns the access log off.
-- **`agentos` is usually not on PATH on a dev machine** (pip's Scripts folder isn't). Debug builds of the shell run
-  `python -m app.cli` from the repo's `backend/` instead; release builds use the bundled `agentosd` (P1.4).
+- **`atomcrew` is usually not on PATH on a dev machine** (pip's Scripts folder isn't). Debug builds of the shell run
+  `python -m app.cli` from the repo's `backend/` instead; release builds use the bundled `atomcrewd` (P1.4).
 - **`tauri::generate_context!` fails to compile when `frontendDist` (`../dist`) doesn't exist.** Run
   `pnpm --filter desktop build` before `cargo clippy` / `cargo test` (CI does).
 - **crates.io's newest `tauri` is a 3.0 alpha**; `cargo search` shows it. Pin the latest stable 2.x (2.13.0).
@@ -214,7 +214,7 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
 - **Debug desktop app: "backend exited before the handshake (exit code: 1)"** → debug builds run `python -m app.cli`
   with the first `python` on PATH; started from a tool with its own PATH, that can be a Python without the backend's
   packages (seen: no `keyring`). Read "Technical details" on the status card, then start the app from a normal terminal
-  or set `AGENTOS_SIDECAR`.
+  or set `ATOMCREW_SIDECAR`.
 - **Windows paths in PYTHONPATH tests break on POSIX**: `C:/repo` split on `os.pathsep` (`:` there) becomes two
   entries. Use a real absolute path (`Path(__file__).resolve()...`) in tests that join or split path lists.
 - **The owner's locale groups digits the Indian way** (`toLocaleString()` → `1,20,000`): never assert a

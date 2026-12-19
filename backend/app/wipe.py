@@ -1,7 +1,7 @@
-"""`agentos wipe` (SPEC-P7.2): delete everything AgentOS stored on this machine, all or nothing for the data folder.
+"""`atomcrew wipe` (SPEC-P7.2): delete everything AgentOS stored on this machine, all or nothing for the data folder.
 
 The plan is computed first (user extensions, whose secret names it needs, live inside the folder being deleted).
-Execution renames `~/.agentos` aside before deleting anything: on Windows that fails while the app holds a file open,
+Execution renames `~/.atomcrew` aside before deleting anything: on Windows that fails while the app holds a file open,
 so a running app stops the wipe before any change. Secret values are never read, only entry names deleted.
 """
 from __future__ import annotations
@@ -49,7 +49,7 @@ def plan(platform: Platform, extensions: Iterable[object] = (), user_ids: Iterab
     from app.extensions.permissions import secret_key
 
     home = platform.home_dir()
-    if home.name != brand.HOME_DIRNAME:
+    if home.name not in (brand.HOME_DIRNAME, *(f".{n}" for n in brand.LEGACY_NAMES)):
         raise ValueError(f"refusing to wipe {home}: not an {brand.HOME_DIRNAME} folder")
     names = list(core_secret_names())
     for ext in extensions:

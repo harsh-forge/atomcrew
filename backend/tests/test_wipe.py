@@ -178,8 +178,8 @@ def test_windows_shell_dirs(monkeypatch, tmp_path):
 
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "L"))
     monkeypatch.setenv("APPDATA", str(tmp_path / "R"))
-    assert WindowsPlatform().shell_data_dirs() == [tmp_path / "L" / brand.APP_IDENTIFIER,
-                                                   tmp_path / "R" / brand.APP_IDENTIFIER]
+    idents = (brand.APP_IDENTIFIER, *brand.LEGACY_APP_IDENTIFIERS)  # the old name's folders too (P7.4b)
+    assert WindowsPlatform().shell_data_dirs() == [tmp_path / root / ident for root in ("L", "R") for ident in idents]
 
 
 def test_plan_includes_google_entries_per_local_user(tmp_path):
@@ -259,4 +259,4 @@ def test_uninstaller_hook_runs_wipe_only_when_asked():
     assert "$DeleteAppDataCheckboxState = 1" in text and "$UpdateMode <> 1" in text
     assert "!insertmacro CheckIfAppIsRunning" in text
     assert text.index("!insertmacro CheckIfAppIsRunning") < text.index("nsExec::ExecToLog")
-    assert r"""nsExec::ExecToLog '"$INSTDIR\agentosd\agentosd.exe" wipe --yes'""" in text
+    assert r"""nsExec::ExecToLog '"$INSTDIR\atomcrewd\atomcrewd.exe" wipe --yes'""" in text

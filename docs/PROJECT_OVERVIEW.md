@@ -1,4 +1,4 @@
-# AgentOS — Project Overview and What Is Left
+# AtomCrew — Project Overview and What Is Left
 
 > One-page summary of the whole project as of **2026-12-08**, on branch `build/desktop-v1`.
 > Sources (they win if this file is out of date): [FINAL_PLAN.md](FINAL_PLAN.md) (what we build),
@@ -8,7 +8,7 @@
 
 ## 1. What the project is
 
-**AgentOS** (working name; the final name is still to be chosen) is a **Windows-first, open-source, local-first
+**AtomCrew** (working name; the final name is still to be chosen) is a **Windows-first, open-source, local-first
 desktop AI companion for developers**. One hotkey opens a radial menu at the cursor that gives you your AI agent,
 your files, your mail, your laptop's health and how much your AI use costs. It installs from one `setup.exe` and needs
 **one AI key**, or none if you use Ollama.
@@ -17,12 +17,12 @@ Features ship as **extensions** (separate processes speaking MCP) that are insta
 form the full pack.
 
 **Why this instead of the alternatives:** OpenJarvis, Atticus, Raycast and Copilot each cover part of this. Only
-AgentOS combines a radial hotkey UI, an AI cost tracker and optimizer, laptop health and app usage, Gmail reply
+AtomCrew combines a radial hotkey UI, an AI cost tracker and optimizer, laptop health and app usage, Gmail reply
 "Watches", Windows-first support and open source with local data, plus human approval (Confirm / Reject / **Edit**)
 before any risky action.
 
 There are two modes:
-- **Desktop mode (v1.0, the main product):** Tauri app with a local Python sidecar (`agentosd`), SQLite, OS keychain
+- **Desktop mode (v1.0, the main product):** Tauri app with a local Python sidecar (`atomcrewd`), SQLite, OS keychain
   and a local token.
 - **Server/web mode (demo):** `frontend/` on Vercel and `backend/` on Render, with Postgres (Neon) and JWT auth.
 
@@ -34,7 +34,7 @@ There are two modes:
 ┌──────────────────────────────────────────────────────────┐
 │ Tauri 2 shell (Rust, thin ~2%)                            │
 │ window · global shortcut · tray · single instance ·       │
-│ keychain · starts/stops agentosd · updater                │
+│ keychain · starts/stops atomcrewd · updater                │
 └─────────────────────────┬────────────────────────────────┘
                           │ hosts
 ┌─────────────────────────▼────────────────────────────────┐
@@ -43,13 +43,13 @@ There are two modes:
 └─────────────────────────┬────────────────────────────────┘
                           │ HTTP/SSE on 127.0.0.1 + token + Host check
 ┌─────────────────────────▼────────────────────────────────┐
-│ agentosd (Python sidecar, PyInstaller one-dir)            │
+│ atomcrewd (Python sidecar, PyInstaller one-dir)            │
 │ agents (LangGraph) · HITL · memory · providers ·          │
 │ scheduler · collectors · search · extension runner (MCP)  │
 └──────┬──────────────────────────────┬────────────────────┘
        │ MCP (stdio)                  │
   ext: ai-usage · health · app-usage · search · mail · watches · calendar
-       Storage: ~/.agentos/ (SQLite + local vectors), secrets in the OS keychain
+       Storage: ~/.atomcrew/ (SQLite + local vectors), secrets in the OS keychain
 ```
 
 **Language split:** Python ~60 % (backend, extensions), React/TS ~38 % (UI), Rust ~2 % (shell).
@@ -74,7 +74,7 @@ Side-effecting tools call `interrupt()` with a full preview, and the user resume
 | `backend/app/scheduler/`, `collectors/` | One core scheduler; system + app-usage collectors (30-day retention) |
 | `backend/app/health/`, `usage/`, `fast/` | Health rules, AI usage and cost tracking, fast commands (math, open app) |
 | `backend/app/platform/` | OS-specific code (Windows implementations, code sandbox) |
-| `backend/app/doctor.py`, `wipe.py`, `cli.py` | `agentos doctor`, `agentos wipe`, CLI (`serve`, `ext-keygen`, `ext-sign`, …) |
+| `backend/app/doctor.py`, `wipe.py`, `cli.py` | `atomcrew doctor`, `atomcrew wipe`, CLI (`serve`, `ext-keygen`, `ext-sign`, …) |
 | `extensions/` | Built-in extensions: `ai-usage`, `health`, `app-usage`, `search`, `mail`, `watches`, `calendar` |
 | `apps/desktop/` | Tauri 2 shell (`src-tauri/`: sidecar, tray, shortcut, overlay, orb, updater) + React UI (`src/features/*`) |
 | `packages/` | Shared TS: `api-client`, `chat-ui`, `shared` (brand, tokens, UI) |
@@ -106,13 +106,13 @@ pnpm workspace · Ollama (`nomic-embed-text`) for local embeddings · default LL
 | Phase | Deliverable | Status |
 |---|---|---|
 | **0. Foundations** | Workflow docs, SQLite tuning, NOTICE/licenses, deps refresh (P0.1, P0.3, P0.4, P0.6) | ✅ · **P0.2, P0.5, P0.7 left** |
-| **1. Desktop shell** | Tauri app, api-client, sidecar lifecycle, PyInstaller `agentosd`, hotkey/tray, settings + first-run wizard, chat, scheduler + collectors, NSIS installer, visual identity, web frontend on shared packages | ✅ all |
+| **1. Desktop shell** | Tauri app, api-client, sidecar lifecycle, PyInstaller `atomcrewd`, hotkey/tray, settings + first-run wizard, chat, scheduler + collectors, NSIS installer, visual identity, web frontend on shared packages | ✅ all |
 | **2. First extensions** | Manifest + loader, MCP runner, core gateway (approval/redaction/cost), AI Usage, Health, Extensions page | ✅ all |
 | **3. Extension system** | Permissions, ed25519 signing, registry + install/update/uninstall, Windows code sandbox, install UI | ✅ all |
 | **4. Search** | All-drive filename index, live updates, content extraction, hybrid search, plain-language queries, Search panel, eval (98 % top-5) | ✅ all |
 | **5. Mail suite** | Google tokens in keychain, desktop OAuth, Mail digest + OTP card, triage (97.5 %), Watches, Calendar, host API | ✅ all |
 | **6. Interface** | Radial menu, orb + quick chat, Ctrl+K palette + fast commands, App Usage, Morning Brief | ✅ all |
-| **7. Release v1.0** | Auto-update, `wipe`, uninstaller wipe option, `doctor`, launch prep (P7.4a) | ✅ · **P7.4b left** |
+| **7. Release v1.0** | Auto-update, `wipe`, uninstaller wipe option, `doctor`, launch prep (P7.4a), rename to AtomCrew (P7.4b) | ✅ · **logo, eval numbers, demo left** |
 
 Measured results so far: search right-file-in-top-5 **98 %** (keyword-only; target ≥ 80 %), mail classification
 **97.5 %**, idle daemon RAM **179 MB** (budget < 200 MB), installer **65.5 MiB**, filename query p95 **~45 ms** on
@@ -129,14 +129,14 @@ Measured results so far: search right-file-in-top-5 **98 %** (keyword-only; targ
 | **P0.2** | Finish the `create_agent` "after" eval. The run gave **36/45** vs baseline 44/45; 8 cases failed because Groq rejected garbled tool calls (an A/B test suggests the migration is not the cause). **Rerun those 8** on fresh quota (after ~15:30 IST 2026-12-08). Then the owner decides whether to keep commit a0a4f4a (report the raw 36/45 plus the rerun, never a cleaned-up number). | Groq daily quota | Claimed: Chat B (`e:\agentos-wt\P0.2`) |
 | **P0.5** | Wire `app/providers` into the agents: `llm.py` → `ResilientChat`, provider order in config, session-only demo key (D-30), plus an eval. Plain-language search and mail triage (`llm.ask_json`) move onto it underneath. | P0.2 | Claimed: agentos-core-33 (`e:\agentos-wt\P0.5`) |
 | **P0.7** | Update the LangChain/LangGraph stack to the latest versions (and `pgvector` with it); the pinned before/after eval must not get worse; must support Python 3.11–3.13. | P0.2, P0.5 | agentos-core-33 (chained) |
-| **P7.4b** | Rename the product to the owner's chosen name (checklist: `python backend/scripts/brand_places.py`, SPEC-P7.4), final eval numbers in the README (between the `<!-- eval-numbers -->` markers), demo video. | Owner picks the name + logo | Owner, then any session |
+| **P7.4b** | Renamed to AtomCrew (D-56). Left: the logo, final eval numbers in the README (between the `<!-- eval-numbers -->` markers), demo video, and the agent prompt's name with the P0.7 evals. | Owner: logo, evals, demo | Owner, then any session |
 
 ### 5.2 Owner actions (setup/keys; no code needed)
 
-- **Product name and logo** (D-31) → unblocks P7.4b.
+- **Logo** (the name is AtomCrew, D-56) → finishes P7.4b with the eval numbers and the demo.
 - **Updater signing key:** generate it, put the public key in `tauri.updater.conf.json`, and publish releases as
   described in [DESKTOP.md "Releases and updates"](DESKTOP.md). Until then no build can update itself.
-- **Extension publisher key:** `agentos ext-keygen` (keep it offline), then add the public key to
+- **Extension publisher key:** `atomcrew ext-keygen` (keep it offline), then add the public key to
   `app/extensions/trusted_keys.json`. Until then no registry extension verifies, because the check fails closed.
 - **Extension registry repo:** create the `<name>-extensions` repo with `index.json`.
 - **Google OAuth:** create a Google Cloud "Desktop app" client (`google_client_id` in `config.toml`, secret in
@@ -148,8 +148,8 @@ Measured results so far: search right-file-in-top-5 **98 %** (keyword-only; targ
 - **Radial menu (P6.1) and orb + quick chat (P6.2):** see the Results sections of SPEC-P6.1 and SPEC-P6.2.
 - **Uninstaller "Delete the application data" (P7.2b):** the 5-step checklist in STATUS.md Hand-off item 4.
 - **Auto-update:** install a signed 0.1.x, publish 0.2.0, update from Settings → Updates.
-- **Coder agent in the frozen app** (`agentosd code-run` sandbox), Screen time, Search Open / Show in folder, Calendar,
-  and `agentosd doctor`.
+- **Coder agent in the frozen app** (`atomcrewd code-run` sandbox), Screen time, Search Open / Show in folder, Calendar,
+  and `atomcrewd doctor`.
 
 ### 5.4 Owner decisions pending (before merging `build/desktop-v1` into `main`)
 

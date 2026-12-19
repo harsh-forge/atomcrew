@@ -1,6 +1,6 @@
 <div align="center">
 
-# AgentOS
+# AtomCrew
 
 ### A local-first AI companion for your Windows desktop
 
@@ -42,8 +42,8 @@ today; more providers (OpenAI, Anthropic, OpenAI-compatible hosts, Ollama) are b
    Windows Credential Manager) and the folders to search inside.
 3. Press `Ctrl+Shift+Space`.
 
-Stuck? `agentosd doctor` (next to the installed app) checks Python, the data folder, keys, databases and Ollama and
-says what is wrong. `agentosd wipe` deletes every byte the app stored. Uninstalling offers the same.
+Stuck? `atomcrewd doctor` (next to the installed app) checks Python, the data folder, keys, databases and Ollama and
+says what is wrong. `atomcrewd wipe` deletes every byte the app stored. Uninstalling offers the same.
 
 ## How it is built
 
@@ -51,8 +51,8 @@ says what is wrong. `agentosd wipe` deletes every byte the app stored. Uninstall
 Tauri 2 shell (Rust)          tray · hotkey · radial / orb windows · sidecar lifecycle · updater
   └─ React 19 UI              apps/desktop: one folder per feature, typed API client
        │ localhost + token
-  agentosd (FastAPI, frozen)  LangGraph agents · approvals (interrupt / resume) · scheduler
-       ├─ SQLite (WAL)        threads, checkpoints, audit log, usage, watches  (~/.agentos)
+  atomcrewd (FastAPI, frozen)  LangGraph agents · approvals (interrupt / resume) · scheduler
+       ├─ SQLite (WAL)        threads, checkpoints, audit log, usage, watches  (~/.atomcrew)
        ├─ search.db           filename index of every drive · content.db: chosen folders, BM25 + vectors
        └─ extensions          one process each (MCP over stdio), permission-checked host API
 ```

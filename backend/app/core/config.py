@@ -13,7 +13,7 @@ logger = logging.getLogger(__name__)
 
 # --- Mode ---
 # server (default): the multi-user web app (JWT auth), as deployed on Render. Reads backend/.env.
-# desktop: a private local daemon - ~/.agentos/config.toml, keychain secrets, one local user, localhost only.
+# desktop: a private local daemon - ~/.atomcrew/config.toml, keychain secrets, one local user, localhost only.
 #   backend/.env is NOT read in desktop mode: a server .env (e.g. a Postgres DATABASE_URL or server secrets)
 #   must never steer a desktop daemon to a server database.
 def _mode() -> str:
@@ -150,8 +150,8 @@ EXTENSIONS_ENABLED = DESKTOP and _bool("EXTENSIONS_ENABLED", True)
 # Where the extension registry's index.json lives (SPEC-P3.3). https only; releases verify against shipped keys.
 EXTENSIONS_REGISTRY_URL = os.getenv(
     "EXTENSIONS_REGISTRY_URL",
-    f"https://raw.githubusercontent.com/Harsh28-raj/{brand.NAME}-extensions/main/index.json")
-# The port this backend listens on; `agentos serve` sets it from --port. Extensions call the host API there (SPEC-P5.4b).
+    "https://raw.githubusercontent.com/Harsh28-raj/agentos-extensions/main/index.json")  # repo name, not the product
+# The port this backend listens on; `atomcrew serve` sets it from --port. Extensions call the host API there (SPEC-P5.4b).
 PORT = int(os.getenv("PORT", "10000"))
 
 # --- Content search (SPEC-P4.3) ---

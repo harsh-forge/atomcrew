@@ -18,7 +18,6 @@ lessons: [GOTCHAS.md](GOTCHAS.md) · what we build: [FINAL_PLAN.md](FINAL_PLAN.m
 |---|---|---|---|
 | P0.2 rerun of the 8 (owner moved it to Chat B; runs after ~15:30 IST 2026-12-08, fresh Groq quota) | Claude Chat B | `e:\agentos-wt\P0.2` (`step/P0.2`) | 2026-12-07 |
 | P0.5 → P0.7 (chain, waits for the P0.2 rerun) | Claude agentos-core-33 | `e:\agentos-wt\P0.5` (`step/P0.5`) | 2026-12-07 |
-| P7.4b rename to AtomCrew (owner picked the name 2026-12-19; logo, eval numbers, demo still owner) | Claude (main worktree) | `e:\agentos-core` (`build/desktop-v1`) | 2026-12-19 |
 
 ## Hand-off (next session starts here)
 
@@ -34,8 +33,11 @@ P5.1, P6.3, P5.1b finished today; P7.2b, P5.1b and P7.4a/b split off). Pushes ar
 never two on the same worktree. **Tests: run only the changed / related test files, never the full backend suite
 (1.5-2 h here) for a step; CI runs everything on push (owner, 2026-12-06).**
 
-0. **START HERE: every step that needs no owner input is done.** Left: **P7.4b** (rename with the owner's name,
-   final eval numbers, demo; checklist `python backend/scripts/brand_places.py`, SPEC-P7.4) and P0.2 rerun → P0.5 →
+0. **START HERE: every step that needs no owner input is done.** The product is now **AtomCrew** (P7.4b rename,
+   2026-12-19, D-56: CLI `atomcrew`, sidecar `atomcrewd`, `~/.atomcrew`, `ATOMCREW_*` with `AGENTOS_*` still read; an
+   AgentOS install is adopted on first start). Left of P7.4b: the logo, final eval numbers, demo (owner); the agent
+   prompt still says "You are AgentOS" (`app/ai/prompts.py`, frozen until the P0.2 / P0.7 evals: rename it with them).
+   Then P0.2 rerun → P0.5 →
    P0.7 (P0.2 rerun: Chat B; P0.5 → P0.7: agentos-core-33; Groq quota). P7.4a (launch prep) is the commit after 8cf9c8c; P4.4 8e75347;
    P6.2 2fb6201; P6.1 c928edc. P6.1 / P6.2 need an owner by-hand check (SPEC-P6.1 / SPEC-P6.2 Results): never pop
    windows or automate the tray on the owner's machine. The Mail suite is done (P5.2a f68982d, P5.2b 709f402, P5.3
@@ -72,9 +74,9 @@ never two on the same worktree. **Tests: run only the changed / related test fil
    - Owner actions: create a Google Cloud "Desktop app" OAuth client (`google_client_id` in `config.toml`, secret in
      Settings → "Google client secret"), restart, Connect once, then open Brief / Mail / Watches / Calendar; install
      Ollama + `ollama pull nomic-embed-text`, then `python -m evals.search.run --ollama --out evals/results/search.md`;
-     check Screen time / Search Open / Calendar / `agentosd doctor` in a rebuilt installer.
+     check Screen time / Search Open / Calendar / `atomcrewd doctor` in a rebuilt installer.
 1. **P1.9 is done**: installer built, installed, tray → Quit stops shell + backend (after fixing a Quit deadlock,
-   GOTCHAS), uninstall keeps `~\.agentos`. The NSIS license review (item 3) is still open before shipping.
+   GOTCHAS), uninstall keeps `~\.atomcrew`. The NSIS license review (item 3) is still open before shipping.
    **P2.4 is done**: `extensions/ai-usage` is the first built-in; built-ins run on the core runtime (D-46: no `uv` in
    the installer), extensions start on first use (idle RAM 179 MB), desktop AI Usage panel.
    **P2.5 is done**: `app/health` rules + Windows startup apps / battery health + `health` built-in + Health panel.
@@ -89,8 +91,8 @@ never two on the same worktree. **Tests: run only the changed / related test fil
    **P5.1b is done**: desktop OAuth flow (loopback + PKCE); P5.2 / P5.4 (Mail, Calendar extensions) can start.
    **P4.6 is done**: search eval, 98 % top-5 keyword-only (`evals/results/search.md`); the 5 meaning cases need
    Ollama (owner: install it, `ollama pull nomic-embed-text`, rerun with `--ollama`).
-   **P7.3 is done**: `agentos doctor [--json]` (10 checks, no daemon needed, paste-safe output).
-   **P7.2 is done**: `agentos wipe` (data folder, shell WebView data, keychain entries; refuses while the app runs).
+   **P7.3 is done**: `atomcrew doctor [--json]` (10 checks, no daemon needed, paste-safe output).
+   **P7.2 is done**: `atomcrew wipe` (data folder, shell WebView data, keychain entries; refuses while the app runs).
    The uninstaller option that calls it is **P7.2b** (needs an installer build and a by-hand uninstall).
    **P6.4 is done**: App Usage collector (5 s, titles only as keyed hashes, idle excluded) + `app-usage` built-in +
    Screen time panel. Check it once in the installed app after rebuilding the sidecar.
@@ -98,43 +100,43 @@ never two on the same worktree. **Tests: run only the changed / related test fil
    deleted); Vercel pins its install in `frontend/vercel.json`; Docker builds from the repo root. JS bundle trimming
    (gzip 101.7 → 112.5 kB) deferred by the owner.
    **P3.2 is done**: release signing + `ext-keygen` / `ext-sign`. **Owner action:** create the real publisher key
-   (`agentos ext-keygen`, keep it offline) and add its public key to `app/extensions/trusted_keys.json`.
+   (`atomcrew ext-keygen`, keep it offline) and add its public key to `app/extensions/trusted_keys.json`.
 2. **Next steps, in order** (each in its own worktree, claim first):
-   - **P7.4b** rename + eval numbers + demo, once the owner picks the name; P0.2 → P0.5 / P0.7 when the quota allows.
+   - **P7.4b** rest: logo, eval numbers, demo (owner); P0.2 → P0.5 / P0.7 when the quota allows.
 3. **Owner decisions pending** (see "Needs owner review" below): Groq quota for P0.2; licenses (PyInstaller,
    pywin32, NSIS, the `lxml` refusal); D-45 (only built-in extensions may skip approval for read-only tools; cost per
    extension = call accounting until extensions can use the model); CI test matrix 3.13 → 3.11 (D-43).
 4. **P3.4 is done** (Windows code sandbox, D-50). Owner notes: (a) while prototyping, the sandbox once granted
    `ALL APPLICATION PACKAGES` read on the owner's Python311 install; that was fully reverted (87,655 files) and the
    code now uses its own stdlib-only copy. (b) Try the coder agent once in a rebuilt installer (frozen path
-   `agentosd code-run`).
+   `atomcrewd code-run`).
    **P7.1 is done in code** (auto-update, D-51). **Owner:** create the signing key and publish releases exactly as in
    [DESKTOP.md "Releases and updates"](DESKTOP.md#releases-and-updates-spec-p71-d-51) (key generation, where to keep
    it, the build command with the two env vars, `latest.json`, `gh release create`). Until the public key is in
    `tauri.updater.conf.json`, no build can update. GitHub serves `releases/latest/download` without sign-in only for
    a public repo. By hand once: install a signed 0.1.x, publish 0.2.0, update from Settings → Updates.
-   **P7.2b is done in code** (uninstall "Delete the application data" → `agentosd wipe --yes`, also deletes the
+   **P7.2b is done in code** (uninstall "Delete the application data" → `atomcrewd wipe --yes`, also deletes the
    code sandbox profile). **Owner: check it by hand** (nothing of value in the test data; the app pops windows):
    1. From the repo root: build the sidecar (`cd backend` then `.venv-sidecar\Scripts\python scripts/build_sidecar.py`,
       see DESKTOP.md), then `pnpm --filter desktop tauri build --bundles nsis --config src-tauri/tauri.sidecar.conf.json`.
-   2. Run `apps/desktop/src-tauri/target/release/bundle/nsis/AgentOS_0.1.0_x64-setup.exe`, start the app, send one
+   2. Run `apps/desktop/src-tauri/target/release/bundle/nsis/AtomCrew_0.1.0_x64-setup.exe`, start the app, send one
       chat message, set any API key in Settings, ask the coder agent to run `print(6*7)` and approve it.
-   3. Quit from the tray. Settings → Apps → AgentOS → Uninstall, leave "Delete the application data" **unticked**.
-      Expect: `%USERPROFILE%\.agentos` still there; `cmdkey /list | findstr agentos` still lists entries.
+   3. Quit from the tray. Settings → Apps → AtomCrew → Uninstall, leave "Delete the application data" **unticked**.
+      Expect: `%USERPROFILE%\.atomcrew` still there; `cmdkey /list | findstr atomcrew` still lists entries.
    4. Install again, start the app and leave it **running**. Uninstall with the box **ticked**. Expect: it asks to
-      close AgentOS first; the details list shows "Deleting AgentOS data (agentosd wipe)..." and `removed:` lines.
-      Then: no `%USERPROFILE%\.agentos`, no `%LOCALAPPDATA%\dev.agentos.desktop` / `%APPDATA%\dev.agentos.desktop`,
-      `cmdkey /list | findstr agentos` empty, no `%LOCALAPPDATA%\Packages\agentos.code-sandbox`.
+      close AtomCrew first; the details list shows "Deleting AtomCrew data (atomcrewd wipe)..." and `removed:` lines.
+      Then: no `%USERPROFILE%\.atomcrew`, no `%LOCALAPPDATA%\dev.atomcrew.desktop` / `%APPDATA%\dev.atomcrew.desktop`,
+      `cmdkey /list | findstr atomcrew` empty, no `%LOCALAPPDATA%\Packages\atomcrew.code-sandbox`.
    5. Report the result here (and any line the details list showed as "could not").
    **P3.3 is done** (registry install / update / uninstall API). Still open: the installer does not ship `uv.exe`
-   (`envs.default_uv()` looks next to `agentosd`, then PATH; without it a Python extension install answers 503), the
+   (`envs.default_uv()` looks next to `atomcrewd`, then PATH; without it a Python extension install answers 503), the
    `<name>-extensions` registry repo does not exist yet, and nothing verifies until the owner adds the real publisher
    key (P3.2 owner action).
 5. **Owner decided not to reuse Open Vetta** (Apache-2.0, Electron/TS): at most a design reference for P3.1/P3.3.
 
 ## Ready to start now (deps met)
 
-Nothing without the owner: P7.4b needs the product name (and the final eval run, the demo video).
+Nothing without the owner: the rest of P7.4b needs the logo, the final eval run and the demo video.
 
 ## Blocked
 
@@ -145,7 +147,10 @@ Nothing without the owner: P7.4b needs the product name (and the final eval run,
 
 ## Needs owner review before `build/desktop-v1` is merged into `main`
 
-- The product name and logo for P7.4b (D-31); then `python backend/scripts/brand_places.py` is the rename checklist.
+- The logo for P7.4b. The name is AtomCrew (D-56): confirm the trademark search (IP India, USPTO, WIPO) before the
+  public launch; renaming the GitHub repository is a separate choice (`repo` places in `brand_places.py`).
+- After installing an AtomCrew build: check that the old data moved (`%USERPROFILE%\.atomcrew`, Settings and Search
+  still there), then uninstall the old "AgentOS" app by hand (a new identifier is a separate app).
 - D-55 (plain-language search: rules always, the model only on Enter with a key; its answer checked).
 - D-54 (orb + quick chat as one window, on by default) and a by-hand try of the orb (SPEC-P6.2 Results).
 - D-53 (radial slices from extensions are labels only; extension UI modules still not loaded) and a by-hand try of
@@ -165,6 +170,7 @@ Nothing without the owner: P7.4b needs the product name (and the final eval run,
 
 | Date | Step | Commit | Note |
 |---|---|---|---|
+| 2026-12-19 | P7.4b (rename) | (next commit) | Renamed to AtomCrew (D-56): `brand.py` (+ `LEGACY_NAMES`, `LEGACY_ENV_PREFIXES`, `LEGACY_APP_IDENTIFIERS`), `pyproject` (`atomcrew`), shell `brand.rs`, `tauri.conf.json` (`dev.atomcrew.desktop`), `brand.ts`, sidecar `atomcrewd` (packaging files renamed), installer hook, CI / release, Dockerfiles, download page, docs (not the decision log or this log). `app/platform/legacy.py`: first start moves `~/.agentos` and renames the database; keychain entries adopted on read, deleted under both names; `wipe` clears the old WebView folders and sandbox profile. Extension registry URL pinned to `agentos-extensions` (a repository). Tests: `test_legacy_rename.py` (+ brand, platform, wipe, packaging, CLI, desktop, doctor) |
 | 2026-12-19 | launch prep | (next commit) | Open-source legal pass: `PRIVACY.md` (local-first, every outbound service and what it gets, how to delete), README "Disclaimer" (AI can be wrong, approvals, Health fixes are suggestions, own keys, as is), Health page note under findings, `scripts/third_party_licenses.py` (Python closure + runtime, pnpm prod, cargo metadata → `THIRD_PARTY_LICENSES.txt`, bundled by `tauri.sidecar.conf.json`, release.yml step; ~640 packages) + tests |
 | 2026-12-18 | P1.10d | 485ecb6, 548fd11 | Glass destinations: a scene per page (signal, horizon, scan, orbit, packets, wave, controls, radar, bands, clock, network) with travelling dashes and pulses, the shortcut wheel, `PageHeader` with live StatTiles on all 11 pages, `WorkspacePage` / `GlassCard` / `StatTile` / `ProgressRing` / `EmptyState`, themed thin scrollbars; checked at 1072×720, 1340×900 and 390 px; e2e: long titles never spill out of the history or a header |
 | 2026-12-18 | P1.10c | 1917349, c2de703 | Processor flyover intro; Home with crisp glass (masked neon edge, no blur), one animated canvas (terrain, ribbons, particles), orbits passing behind and in front of the core, live cards with a saved layout; browser checks from 390 to 2560 px wide, 14 pass; dedicated GPU preferred, no frame cap |

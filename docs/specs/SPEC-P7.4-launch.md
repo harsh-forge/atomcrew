@@ -1,7 +1,7 @@
 # SPEC-P7.4: Launch: rename, docs, eval numbers, demo
 
-**Step:** P7.4a (prep) and P7.4b (rename) · **Status:** P7.4a done; P7.4b waits for the owner's name, the final
-eval run and the demo · **FINAL_PLAN:** §7 phase 7 (docs, launch kit, demo video, eval numbers in README) ·
+**Step:** P7.4a (prep) and P7.4b (rename) · **Status:** P7.4a done; P7.4b: renamed to AtomCrew (2026-12-19, D-56);
+the logo, the final eval run and the demo still wait for the owner · **FINAL_PLAN:** §7 phase 7 (docs, launch kit, demo video, eval numbers in README) ·
 **Decision:** D-31 (one name constant), D-20 (launch kit)
 
 ## Goal
@@ -30,19 +30,22 @@ stored identifiers (D-31: thread-key prefix, `ai_usage.source`, the desktop user
 1. Owner picks the name (display name, lower-case CLI / folder name, env prefix) and the logo.
 2. Run `python scripts/brand_places.py`; change every `brand` and `build` place, then `backend/app/core/brand.py`
    (add the old prefix to `LEGACY_ENV_PREFIXES`); keep `stored` ones. Rebuild the sidecar and the installer.
-3. Moving `~/.agentos` and the Tauri identifier means existing installs need a data move on first start: specify it
+3. Moving `~/.atomcrew` and the Tauri identifier means existing installs need a data move on first start: specify it
    then (not needed before the first public release).
 4. Search and replace the display name in docs, except the decision log and the Done log (history).
 5. Final eval numbers between the README markers (P0.2 rerun, P0.7); the demo video link in the README.
 6. `python scripts/brand_places.py --name agentos` should then list only `stored` places.
 
 ## Tests
-`tests/test_brand_places.py`, `tests/test_brand.py`; `cargo clippy` / `cargo test` for the shell.
+`tests/test_brand_places.py`, `tests/test_brand.py`, `tests/test_legacy_rename.py` (folder move, database rename,
+locked folder, keychain adoption and delete, old shell folders and sandbox profile in `wipe`); `cargo clippy` /
+`cargo test` for the shell.
 
 ## Acceptance criteria
 - [x] Every file outside `backend/app` that holds the name is listed with what a rename does with it; a new one
   fails a test.
 - [x] The shell's user-facing strings read `DISPLAY_NAME`.
 - [x] README and CONTRIBUTING describe the v1.0 desktop app.
-- [ ] Renamed (P7.4b, owner's name).
+- [x] Renamed to AtomCrew (P7.4b, D-56); existing installs keep their data.
+- [ ] Logo (owner).
 - [ ] Final eval numbers and demo in the README (P7.4b).

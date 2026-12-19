@@ -39,9 +39,9 @@ git push origin HEAD v0.2.0               # the tag starts the release build
 
    | Runner | Files |
    |---|---|
-   | `windows-latest` | `AgentOS_<v>_x64-setup.exe` (NSIS) |
-   | `macos-latest` | `AgentOS_<v>_aarch64.dmg` (Apple silicon) |
-   | `ubuntu-22.04` | `AgentOS_<v>_amd64.deb`, `AgentOS_<v>_amd64.AppImage` |
+   | `windows-latest` | `AtomCrew_<v>_x64-setup.exe` (NSIS) |
+   | `macos-latest` | `AtomCrew_<v>_aarch64.dmg` (Apple silicon) |
+   | `ubuntu-22.04` | `AtomCrew_<v>_amd64.deb`, `AtomCrew_<v>_amd64.AppImage` |
 
    The smoke test runs the backend in desktop mode, which needs the OS keychain: the workflow gives macOS a throwaway
    unlocked keychain (and keeps the runner's real `HOME`, where macOS looks for keychains) and Ubuntu a private D-Bus
@@ -75,6 +75,6 @@ One-time set-up, already done: Pages source "GitHub Actions"; the `github-pages`
 
 ## Where the installed app finds its backend
 
-The installers carry the frozen backend as the resource folder `agentosd/`. The shell looks for it next to its exe
-(Windows), in `Contents/Resources` (macOS) and in `../lib/AgentOS` (Linux `.deb` and AppImage):
+The installers carry the frozen backend as the resource folder `atomcrewd/`. The shell looks for it next to its exe
+(Windows), in `Contents/Resources` (macOS) and in `../lib/AtomCrew` (Linux `.deb` and AppImage):
 `apps/desktop/src-tauri/src/sidecar/command.rs` `resource_dirs`.

@@ -44,7 +44,9 @@ class WindowsPlatform(Platform):
     def remove_code_sandbox(self) -> bool:
         from app.platform import win_sandbox
 
-        return win_sandbox.delete_profile()
+        removed = [win_sandbox.delete_profile(name)  # one made under an older product name too (P7.4b)
+                   for name in (win_sandbox.PROFILE_NAME, *win_sandbox.LEGACY_PROFILE_NAMES)]
+        return any(removed)
 
     def foreground_window(self) -> ForegroundWindow | None:
         import ctypes
@@ -114,7 +116,8 @@ class WindowsPlatform(Platform):
     def shell_data_dirs(self) -> list[Path]:
         """Tauri keeps its WebView data under the bundle identifier in both AppData folders (SPEC-P7.2)."""
         roots = (os.environ.get("LOCALAPPDATA"), os.environ.get("APPDATA"))
-        return [Path(root) / brand.APP_IDENTIFIER for root in roots if root]
+        return [Path(root) / ident for root in roots if root
+                for ident in (brand.APP_IDENTIFIER, *brand.LEGACY_APP_IDENTIFIERS)]
 
     def open_path(self, path: str) -> None:
         if os.path.isdir(path):
