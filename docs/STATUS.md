@@ -18,6 +18,7 @@ lessons: [GOTCHAS.md](GOTCHAS.md) · what we build: [FINAL_PLAN.md](FINAL_PLAN.m
 |---|---|---|---|
 | P0.2 rerun of the 8 (owner moved it to Chat B; runs after ~15:30 IST 2026-12-08, fresh Groq quota) | Claude Chat B | `e:\agentos-wt\P0.2` (`step/P0.2`) | 2026-12-07 |
 | P0.5 → P0.7 (chain, waits for the P0.2 rerun) | Claude agentos-core-33 | `e:\agentos-wt\P0.5` (`step/P0.5`) | 2026-12-07 |
+| P7.4b rename to AtomCrew (owner picked the name 2026-12-19; logo, eval numbers, demo still owner) | Claude (main worktree) | `e:\agentos-core` (`build/desktop-v1`) | 2026-12-19 |
 
 ## Hand-off (next session starts here)
 
