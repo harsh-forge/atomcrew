@@ -1,5 +1,5 @@
 [
-  {"id": "sign-contract", "expected": "important", "sender": "Priya Mehta <priya@acme-legal.com>", "subject": "Contract for review and signature", "snippet": "Hi, attached is the final contract. Could you sign and send it back by Friday so we can start on Monday?"},
+  {"id": "sign-contract", "expected": "important", "sender": "Maya Mehta <maya@acme-legal.com>", "subject": "Contract for review and signature", "snippet": "Hi, attached is the final contract. Could you sign and send it back by Friday so we can start on Monday?"},
   {"id": "interview-invite", "expected": "important", "sender": "Talent Team <careers@finlytics.io>", "subject": "Interview invitation: Backend Engineer", "snippet": "We'd like to invite you to a 45-minute technical interview. Please pick a slot this week using the link below."},
   {"id": "offer-letter", "expected": "important", "sender": "HR <hr@northwind.com>", "subject": "Your offer letter", "snippet": "Congratulations! Please find your offer attached. Kindly confirm acceptance by 12 December."},
   {"id": "manager-question", "expected": "important", "sender": "Rahul Verma <rahul@company.com>", "subject": "Quick question on the Q4 numbers", "snippet": "Can you check why the revenue figure in slide 7 differs from the dashboard? Need it before the 3pm call."},

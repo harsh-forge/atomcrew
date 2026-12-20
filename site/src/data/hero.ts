@@ -4,7 +4,7 @@ export const HERO_APPROVAL = {
   label: 'Needs your approval',
   action: 'Send email',
   rows: [
-    ['To', 'priya@example.com, alex@example.com'],
+    ['To', 'maya@example.com, alex@example.com'],
     ['Subject', 'Q3 report review, Thursday 14:00'],
   ],
 } as const

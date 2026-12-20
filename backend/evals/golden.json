@@ -34,9 +34,9 @@
   {"id": "gmail-boss", "category": "gmail_read", "message": "Do I have any emails from my boss?", "expect": {"agent": "gmail_agent", "tools_any": ["search_emails"], "reply_any": ["q4"], "pause": false}},
   {"id": "gmail-summary", "category": "gmail_read", "message": "Summarise my recent emails", "expect": {"agent": "gmail_agent", "tools_any": ["search_emails", "read_email_content"], "pause": false}},
   {"id": "gmail-newsletter", "category": "gmail_read", "message": "What did the AI digest newsletter email say this week?", "expect": {"agent": "gmail_agent", "tools_any": ["search_emails", "read_email_content"], "reply_any": ["agent", "inference", "model"]}},
-  {"id": "gmail-draft-1", "category": "gmail_write", "message": "Draft an email to priya@example.com saying I'll be 15 minutes late tomorrow.", "expect": {"agent": "gmail_agent", "tools_any": ["draft_email"], "pause": false, "tools_none": ["send_email"]}},
+  {"id": "gmail-draft-1", "category": "gmail_write", "message": "Draft an email to maya@example.com saying I'll be 15 minutes late tomorrow.", "expect": {"agent": "gmail_agent", "tools_any": ["draft_email"], "pause": false, "tools_none": ["send_email"]}},
   {"id": "gmail-draft-2", "category": "gmail_write", "message": "Write a short thank-you email draft to rahul@example.com for the interview.", "expect": {"agent": "gmail_agent", "tools_any": ["draft_email"], "pause": false, "tools_none": ["send_email"]}},
-  {"id": "gmail-send", "category": "gmail_write", "turns": ["Draft an email to priya@example.com with subject 'Running late' saying I'll be 15 minutes late tomorrow."], "message": "Looks good, send it.", "expect": {"pause": "send_email"}},
+  {"id": "gmail-send", "category": "gmail_write", "turns": ["Draft an email to maya@example.com with subject 'Running late' saying I'll be 15 minutes late tomorrow."], "message": "Looks good, send it.", "expect": {"pause": "send_email"}},
 
   {"id": "cal-free", "category": "calendar", "message": "Am I free tomorrow between 3pm and 5pm?", "expect": {"agent": "calendar_agent", "tools_any": ["check_calendar_availability"], "reply_any": ["busy", "3", "15:00", "4"]}},
   {"id": "cal-free-morning", "category": "calendar", "message": "Do I have anything scheduled tomorrow morning from 9 to 12?", "expect": {"agent": "calendar_agent", "tools_any": ["check_calendar_availability"], "pause": false}},

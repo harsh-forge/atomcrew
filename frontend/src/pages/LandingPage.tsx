@@ -248,9 +248,9 @@ function ApprovalPreview() {
       <div aria-hidden="true">
         <p className="flex items-center gap-2 text-sm font-bold"><Mail size={16} className="text-fg-muted" /> Send email</p>
         <dl className="mt-4 space-y-2 text-sm">
-          <div className="grid grid-cols-[80px_1fr]"><dt className="text-fg-subtle">To</dt><dd>priya@example.com</dd></div>
+          <div className="grid grid-cols-[80px_1fr]"><dt className="text-fg-subtle">To</dt><dd>maya@example.com</dd></div>
           <div className="grid grid-cols-[80px_1fr]"><dt className="text-fg-subtle">Subject</dt><dd>Q3 report — final numbers</dd></div>
-          <div className="grid grid-cols-[80px_1fr]"><dt className="text-fg-subtle">Body</dt><dd className="text-fg-muted">Hi Priya, attaching the final Q3 figures we discussed…</dd></div>
+          <div className="grid grid-cols-[80px_1fr]"><dt className="text-fg-subtle">Body</dt><dd className="text-fg-muted">Hi Maya, attaching the final Q3 figures we discussed…</dd></div>
         </dl>
         <div className="mt-5 flex flex-wrap gap-2 border-t border-line pt-4">
           <span className={`${btn.primary} pointer-events-none px-3 py-2 text-xs`}><Check size={14} /> Approve</span>

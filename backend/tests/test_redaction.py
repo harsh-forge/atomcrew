@@ -48,9 +48,9 @@ def test_far_away_numbers_are_kept():
 
 
 def test_keyword_in_the_subject_covers_the_start_of_the_body():
-    assert redact_codes("Hi Priya,\n\n482913\n\nThanks", context="Your Acme login code") == \
-        f"Hi Priya,\n\n{REDACTED}\n\nThanks"
-    assert redact_codes("Hi Priya,\n\n482913", context="Lunch tomorrow?") == "Hi Priya,\n\n482913"
+    assert redact_codes("Hi Maya,\n\n482913\n\nThanks", context="Your Acme login code") == \
+        f"Hi Maya,\n\n{REDACTED}\n\nThanks"
+    assert redact_codes("Hi Maya,\n\n482913", context="Lunch tomorrow?") == "Hi Maya,\n\n482913"
 
 
 def _b64(text: str) -> str:

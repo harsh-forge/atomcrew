@@ -83,8 +83,8 @@ class _GmailDrafts:
 
     def get(self, userId, id, format="full"):
         return Call({"message": {"payload": {"mimeType": "text/plain", "headers": [
-            {"name": "To", "value": "priya@example.com"}, {"name": "Subject", "value": "Running late"}],
-            "body": {"data": _b64("Hi Priya, I'll be about 15 minutes late tomorrow.")}}}})
+            {"name": "To", "value": "maya@example.com"}, {"name": "Subject", "value": "Running late"}],
+            "body": {"data": _b64("Hi Maya, I'll be about 15 minutes late tomorrow.")}}}})
 
     def send(self, userId, body):
         self.g.sent.append(body)

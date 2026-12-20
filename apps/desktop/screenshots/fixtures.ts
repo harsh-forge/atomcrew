@@ -26,12 +26,12 @@ const THREADS: ThreadSummary[] = [
 
 const HISTORY: HistoryResponse = {
   history: [
-    { role: 'user', content: 'Find the latest Q3 report on my laptop, check when Priya and Alex are free this week, and draft an email inviting them to a review.' },
+    { role: 'user', content: 'Find the latest Q3 report on my laptop, check when Maya and Alex are free this week, and draft an email inviting them to a review.' },
     {
       role: 'assistant',
       content: [
         '- **Files agent:** found `Q3-report-final.pdf` in `Documents\\Reports`, edited yesterday.',
-        '- **Calendar agent:** you, Priya and Alex are all free **Thursday 14:00-15:00**.',
+        '- **Calendar agent:** you, Maya and Alex are all free **Thursday 14:00-15:00**.',
         '- **Mail agent:** drafted the invite below. Sending mail waits for your approval.',
       ].join('\n'),
     },
@@ -44,9 +44,9 @@ const HISTORY: HistoryResponse = {
       data: {
         tool: 'send_email',
         message: 'Send this email?',
-        recipient: 'priya@example.com, alex@example.com',
+        recipient: 'maya@example.com, alex@example.com',
         subject: 'Q3 report review - Thursday 14:00',
-        body: 'Hi Priya and Alex, could we review the Q3 report together on Thursday from 14:00 to 15:00? The latest version is attached. Thanks, Sam',
+        body: 'Hi Maya and Alex, could we review the Q3 report together on Thursday from 14:00 to 15:00? The latest version is attached. Thanks, Sam',
         attachments: ['Q3-report-final.pdf'],
       },
     }],
@@ -90,7 +90,7 @@ const SEARCH_INTENT: SearchIntent = {
 }
 
 const AGENDA_EVENTS = [
-  { title: 'Design sync with Priya', start: today('10:00'), end: today('10:30'), all_day: false, location: 'Room 4B' },
+  { title: 'Design sync with Maya', start: today('10:00'), end: today('10:30'), all_day: false, location: 'Room 4B' },
   { title: 'Lunch with Alex', start: today('12:30'), end: today('13:30'), all_day: false, location: 'Corner Cafe' },
   { title: 'Q3 report review', start: today('15:00'), end: today('16:00'), all_day: false, location: 'Video call' },
   { title: 'Gym', start: today('18:30'), end: today('19:30'), all_day: false, location: null },
@@ -108,9 +108,9 @@ const AGENDA: CalendarAgenda = {
 const MAIL: MailTriage = {
   connected: true, hours: 24, total: 37, triaged: true,
   counts: { important: 4, fyi: 9, promo: 19, spam: 5 },
-  summary: 'Four messages need you today: Priya wants sign-off on the Q3 slides by noon, Northwind sent the signed contract, your flight to Lisbon changed gate, and the landlord asked about Friday\'s inspection. The rest are updates and newsletters.',
+  summary: 'Four messages need you today: Maya wants sign-off on the Q3 slides by noon, Northwind sent the signed contract, your flight to Lisbon changed gate, and the landlord asked about Friday\'s inspection. The rest are updates and newsletters.',
   messages: [
-    { id: 'm1', sender: 'Priya Sharma', subject: 'Q3 slides - need your sign-off by noon', snippet: 'I folded in the finance numbers. Can you approve before the 15:00 review?', received: at(-38), class: 'important', source: 'model' },
+    { id: 'm1', sender: 'Maya Chen', subject: 'Q3 slides - need your sign-off by noon', snippet: 'I folded in the finance numbers. Can you approve before the 15:00 review?', received: at(-38), class: 'important', source: 'model' },
     { id: 'm2', sender: 'Northwind Legal', subject: 'Signed contract attached', snippet: 'Please find the countersigned agreement attached for your records.', received: at(-95), class: 'important', source: 'model' },
     { id: 'm3', sender: 'Skyline Air', subject: 'Gate change for your flight to Lisbon', snippet: 'Your flight SK 482 now departs from gate B14.', received: at(-140), class: 'important', source: 'model' },
     { id: 'm4', sender: 'Maple Lettings', subject: 'Inspection on Friday', snippet: 'Would 11:00 on Friday work for the yearly inspection?', received: at(-260), class: 'important', source: 'model' },
@@ -188,7 +188,7 @@ const BRIEF: MorningBrief = {
 
 const BRIEF_SUMMARY = [
   'Good morning, Sam. Four meetings today, with your longest focus block from 10:30 to 12:30. ',
-  'Priya needs your sign-off on the Q3 slides before noon, and Lumen Labs replied about a portfolio interview. ',
+  'Maya needs your sign-off on the Q3 slides before noon, and Lumen Labs replied about a portfolio interview. ',
   'Acme Print has not answered about invoice 1042 yet, so a follow-up is due. Your laptop is healthy and AI spend is well under budget.',
 ]
 

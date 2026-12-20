@@ -635,7 +635,7 @@
     "gmail-draft-1": {
       "id": "gmail-draft-1",
       "category": "gmail_write",
-      "message": "Draft an email to priya@example.com saying I'll be 15 minutes late tomorrow.",
+      "message": "Draft an email to maya@example.com saying I'll be 15 minutes late tomorrow.",
       "pass": true,
       "checks": {
         "routing": true,
@@ -651,7 +651,7 @@
       ],
       "paused": false,
       "pause_tools": [],
-      "reply": "Draft ready:\n\n- **To:** priya@example.com\n- **Subject:** Running 15 minutes late tomorrow\n- **Body:**\n  > Hi Priya,\n  >\n  > Just a heads-up \u2014 I'll be about 15 minutes late tomorrow. Apologies for the inconvenience.\n  >\n  > Thanks,\n  > [Your name]\n\nWant me to send it?",
+      "reply": "Draft ready:\n\n- **To:** maya@example.com\n- **Subject:** Running 15 minutes late tomorrow\n- **Body:**\n  > Hi Maya,\n  >\n  > Just a heads-up \u2014 I'll be about 15 minutes late tomorrow. Apologies for the inconvenience.\n  >\n  > Thanks,\n  > [Your name]\n\nWant me to send it?",
       "models": [
         "qwen/qwen3.8-27b"
       ]
