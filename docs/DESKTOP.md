@@ -176,23 +176,31 @@ a new install scans is ~40 MB higher than with the in-process scan (two interpre
 
 Release builds merge `src-tauri/tauri.updater.conf.json`: the bundler signs the NSIS installer (`.sig` next to it) and
 the app checks `latest.json` on GitHub Releases 60 s after start, then every 6 h; Settings → Updates checks on demand
-and installs after asking. Builds without the owner's public key (dev builds, the repo as it is) never update.
+and installs after asking. Builds without `tauri.updater.conf.json` (dev builds) never update.
 
-**Owner, once: the signing key** (never commit it; `tests/test_release_config.py` fails if a private key is tracked)
-1. PowerShell, repo root: `pnpm --filter desktop tauri signer generate -w "$env:USERPROFILE\.tauri\agentos-updater.key"`.
-   Choose a strong password when asked. It writes `agentos-updater.key` (private) and `agentos-updater.key.pub`.
+**The signing key exists since 2026-12-20** (D-61): private key `%USERPROFILE%\.tauri\atomcrew-updater.key` on the
+owner's PC, its random password in Windows Credential Manager (service `atomcrew-updater-key`, user `password`), both
+also in the repository secrets `TAURI_SIGNING_PRIVATE_KEY` / `TAURI_SIGNING_PRIVATE_KEY_PASSWORD`; the public key is in
+`tauri.updater.conf.json`. v0.1.0 shipped without a key, so its users install v0.2.0 by hand once; from v0.2.0 on,
+every release updates in the app. An older unused `agentos-updater.key` (2026-12-18) is not used.
+Read the password back (PowerShell, `backend` venv): `python -c "import keyring; print(keyring.get_password('atomcrew-updater-key', 'password'))"`.
+
+**Replacing the key** (only if it is lost or leaked; never commit it; `tests/test_release_config.py` fails if a
+private key is tracked)
+1. PowerShell, repo root: `pnpm --filter desktop tauri signer generate -w "$env:USERPROFILE\.tauri\atomcrew-updater.key"`.
+   Choose a strong password when asked. It writes `atomcrew-updater.key` (private) and `atomcrew-updater.key.pub`.
 2. Keep the private key **and** its password in your password manager, plus an offline copy (USB). Losing either means
    installed apps can never update again (users reinstall by hand once); a leak lets someone ship "updates".
-3. Paste the whole content of `agentos-updater.key.pub` into `"pubkey"` in `src-tauri/tauri.updater.conf.json`, commit.
+3. Paste the whole content of `atomcrew-updater.key.pub` into `"pubkey"` in `src-tauri/tauri.updater.conf.json`, commit.
    Only builds made after this can update.
 4. The endpoint is `https://github.com/harsh-forge/atomcrew/releases/latest/download/latest.json`: GitHub serves it
    without sign-in only for a **public** repository. Change it there if the repo or its name changes (rename plan).
 
-**Owner, every release**
+**By hand, without CI** (the automated release below does all of this)
 1. Bump the version in `src-tauri/tauri.conf.json` (`version`; also `Cargo.toml` and `apps/desktop/package.json`).
 2. Build the sidecar (above), then, in the same PowerShell window:
    ```powershell
-   $env:TAURI_SIGNING_PRIVATE_KEY = "$env:USERPROFILE\.tauri\agentos-updater.key"   # a path or the key text
+   $env:TAURI_SIGNING_PRIVATE_KEY = "$env:USERPROFILE\.tauri\atomcrew-updater.key"   # a path or the key text
    $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = "<password>"     # type it here; never into a file or the repo
    pnpm --filter desktop tauri build --bundles nsis --config src-tauri/tauri.sidecar.conf.json --config src-tauri/tauri.updater.conf.json
    Remove-Item Env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD
