@@ -1,22 +1,110 @@
 <div align="center">
 
+<img src="packages/shared/src/logo.svg" width="96" alt="AtomCrew logo">
+
 # AtomCrew
 
 ### A local-first AI companion for your Windows desktop
 
-**One hotkey opens a radial menu at your cursor: chat with agents that ask before they act, search every drive,
-triage mail, watch for replies, and see what your laptop and your AI spending are doing. Your data stays on your
-machine. Open source, MIT.**
+One hotkey opens a wheel at your cursor. Chat with agents that ask before they act, search every drive, triage mail,
+watch for replies, and see what your laptop and your AI spending are doing. Your data stays on your machine.
 
+[![Release](https://img.shields.io/github/v/release/harsh-forge/atomcrew?style=flat-square&color=22d3ee)](https://github.com/harsh-forge/atomcrew/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-8b5cf6?style=flat-square)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows%2010%2F11-0f1b33?style=flat-square&logo=windows)](#install-windows)
+[![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?style=flat-square&logo=tauri&logoColor=white)](https://v2.tauri.app)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white)](backend)
+
+[**Download for Windows**](https://github.com/harsh-forge/atomcrew/releases/latest) ·
+[**Website**](https://harsh-forge.github.io/atomcrew) ·
 [**Developer docs**](docs/README.md) ·
-[**Report a bug**](https://github.com/harsh-forge/atomcrew/issues) ·
-[**Request a feature**](https://github.com/harsh-forge/atomcrew/issues)
+[**Report a bug**](https://github.com/harsh-forge/atomcrew/issues)
+
+<br>
+
+<img src="docs/media/radial.gif" width="560" alt="Pressing Ctrl+Shift+Space opens a wheel of shortcuts: Today, Brief, Calendar, Health, Search, Chat, and a second ring with Mail, Watches, AI Usage and extensions">
+
+<sub><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Space</kbd> in any app opens the wheel right at your cursor.</sub>
 
 </div>
 
+<!--
+  Demo video: GitHub plays a video in a README only when it is uploaded through github.com (it is then stored on
+  GitHub, not in this repository). Edit this file on github.com, drag atomcrew-tour-2x.mp4 into the editor, and
+  replace this comment with the https://github.com/user-attachments/assets/... line it inserts.
+-->
+
 ---
 
-## What it does
+## Why AtomCrew
+
+- **It asks before it acts.** Anything that sends, writes, spends or runs code stops on an approval card with a full
+  preview. You confirm, reject or edit the arguments, and every decision lands in an audit log.
+- **It stays on your machine.** Conversations, the search index, usage and settings live in a local SQLite database;
+  keys live in the Windows Credential Manager. Only the AI provider you choose sees your prompts.
+- **It works without a key.** Search, Health, Screen time and AI Usage run fully offline. Add a free Groq key to
+  turn on chat, the brief and mail triage.
+- **It grows with extensions.** Every feature is an extension (MCP over stdio), each in its own process, with its
+  permissions shown before install.
+
+## See it work
+
+### Agents that ask first
+
+"Find the Q3 report, check when Priya and Alex are free, and draft them an invite." The files, calendar and mail
+agents each do their part; the mail waits on an approval card until you send it.
+
+<img src="docs/media/chat.gif" width="100%" alt="Chat: one request; the files agent finds the Q3 report, the calendar agent finds a free slot, the mail agent drafts the invite and waits on an approval card">
+
+### Code runs in a sandbox, after you approve it
+
+The coder agent shows the exact Python it wants to run. Approve it and it runs in a Windows sandbox: low
+privilege, no network, a time limit.
+
+<img src="docs/media/coder.gif" width="100%" alt="Chat: asking to work out a trip budget in Python; an approval card shows the code, and after approval the answer comes back">
+
+### Search every drive as you type
+
+A filename index of every fixed drive, results as you type. Plain language works ("invoice pdf from last month")
+without any key.
+
+<img src="docs/media/search.gif" width="100%" alt="Search: typing q3 report and getting the matching files as you type">
+
+### A Morning Brief
+
+The first time you open the app each day: meetings, mail, warnings, AI spend and pending watches, with a short
+summary.
+
+<img src="docs/media/brief.gif" width="100%" alt="Morning Brief: today's meetings, important mail and a short summary">
+
+### Every panel
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/media/home.jpg" alt="Home"><br><b>Home.</b> Your day at a glance.</td>
+    <td width="50%"><img src="docs/media/mail.jpg" alt="Mail"><br><b>Mail.</b> Gmail sorted into Important and FYI.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/watches.jpg" alt="Watches"><br><b>Watches.</b> "Tell me when they reply."</td>
+    <td><img src="docs/media/calendar.jpg" alt="Calendar"><br><b>Calendar.</b> What is booked and when you are free.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/health.jpg" alt="Health"><br><b>Health.</b> Disk, memory, CPU hogs, startup apps, battery.</td>
+    <td><img src="docs/media/screen-time.jpg" alt="Screen time"><br><b>Screen time.</b> Time per app, kept on your machine.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/ai-usage.jpg" alt="AI Usage"><br><b>AI Usage.</b> Tokens and cost for these agents and Claude Code, with a budget.</td>
+    <td><img src="docs/media/command-palette.jpg" alt="Command palette"><br><b>Command palette.</b> <kbd>Ctrl</kbd> + <kbd>K</kbd> to jump anywhere.</td>
+  </tr>
+  <tr>
+    <td><img src="docs/media/extensions.jpg" alt="Extensions"><br><b>Extensions.</b> Signed, permission-checked, one process each.</td>
+    <td><img src="docs/media/settings.jpg" alt="Settings"><br><b>Settings.</b> Bring your own API key; it stays in the keychain.</td>
+  </tr>
+</table>
+
+<sub>Screenshots and GIFs use sample data; the people, mail and files in them are made up.</sub>
+
+## All features
 
 | | |
 |---|---|
@@ -31,8 +119,8 @@ machine. Open source, MIT.**
 | **AI usage** | Tokens and cost by source and model, for these agents and Claude Code, with budgets and a waste report. |
 | **Extensions** | Every feature is an extension (MCP over stdio). Install more from the registry: signed, permissions shown before install, each one in its own process. |
 
-It works without an AI key: search, health, app usage and AI usage run fully offline. Chat and mail triage use Groq
-today; more providers (OpenAI, Anthropic, OpenAI-compatible hosts, Ollama) are being wired in.
+Chat and mail triage use Groq today; more providers (OpenAI, Anthropic, OpenAI-compatible hosts, Ollama) are being
+wired in.
 
 ## Install (Windows)
 
