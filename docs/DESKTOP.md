@@ -17,6 +17,19 @@ root (`pnpm-workspace.yaml`: `apps/*`, `packages/*`; `frontend/` joins in P1.2).
 | `atomcrew doctor [--json]` | Diagnostics without the daemon (SPEC-P7.3): Python, data folder + free space, `config.toml`, keychain, AI keys (names only), databases, migrations, Ollama, extensions, OS features; exit 1 on a failure. In an installed app the bundled sidecar takes the same command (`atomcrewd doctor`) |
 | `atomcrew wipe [--dry-run] [--yes]` | Deletes all local data (SPEC-P7.2): `~\.atomcrew`, the shell's WebView data (`%LOCALAPPDATA%\dev.atomcrew.desktop`) and every keychain entry the app wrote; shows the plan and asks for the word `wipe`; refuses while the app is running; also deletes the code sandbox profile (SPEC-P7.2b). Uninstalling keeps the data unless "Delete the application data" is ticked, which runs `atomcrewd wipe --yes` (`src-tauri/windows/hooks.nsh`) |
 | `cargo clippy --all-targets -- -D warnings` / `cargo test` | Rust checks, in `apps/desktop/src-tauri` (needs `dist/` built first) |
+| `pnpm --filter desktop screenshots` | Website screenshots, see below (not part of `test:e2e`) |
+
+### Website screenshots
+
+`pnpm --filter desktop screenshots` (config `playwright.screenshots.config.ts`, code in `apps/desktop/screenshots/`) builds
+the app, opens it in headless Chromium at 1440x900, fakes the Tauri shell (`shell.ts`) and answers every API call
+with **fictional sample data** from one module (`fixtures.ts`; made-up names, mail and files, clock fixed to a
+Tuesday morning). No real backend, keychain, mail or `~\.atomcrew` data is touched. It writes `home`, `chat`,
+`search`, `brief`, `mail`, `watches`, `extensions`, `screen-time`, `settings` and `command-palette` `.png` to
+`site/public/screenshots/` (1440x900 pixels). Options (environment variables): `MEDIA_DIR=E:\AtomCrew-media\screenshots`
+also writes full-resolution copies (1440x900 x `SCREENSHOT_DPR`, default 2 = 2880x1800) for videos; keep that folder
+outside the repository. `SITE_DIR` changes the site folder, `SITE_SCALE=device` keeps the full DPR in it too.
+One screen: add `-g chat`. A new panel: add its sample answers to `ROUTES` in `fixtures.ts` (unknown calls are logged).
 
 ## Startup and visual identity
 
