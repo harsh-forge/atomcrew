@@ -127,8 +127,12 @@ def _key_parts(key: str) -> tuple[str, str]:
     return user_id, thread_id
 
 
-def get_graph(request: Request):
+async def get_graph(request: Request):
     graph = getattr(request.app.state, "graph", None)
+    graph_task = getattr(request.app.state, "graph_task", None)
+    if graph is None and graph_task is not None:
+        # A cancelled request must not cancel initialization for every other chat.
+        graph = await asyncio.shield(graph_task)
     if graph is None:
         detail = ("The AI model is not configured: set GROQ_API_KEY (or another provider in LLM_PROVIDERS, "
                   "see docs/CONFIGURATION.md) in the backend environment and restart it."

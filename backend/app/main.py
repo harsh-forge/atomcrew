@@ -1,8 +1,14 @@
+from __future__ import annotations
+
+import asyncio
 import logging
 import os
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager, nullcontext
+from typing import TYPE_CHECKING
 
 from fastapi import FastAPI, Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
@@ -32,6 +38,13 @@ from app.routers.usage import router as usage_router
 from app.routers.watches import router as watches_router
 from app.scheduler.lifespan import background_jobs
 
+if TYPE_CHECKING:
+    from langgraph.checkpoint.base import BaseCheckpointSaver
+    from langgraph.graph.state import CompiledStateGraph
+
+    from app.extensions.host import ExtensionHost
+
+
 logging.basicConfig(level=os.getenv("LOG_LEVEL", "INFO"))
 logger = logging.getLogger(brand.NAME)
 
@@ -54,8 +67,8 @@ async def lifespan(app: FastAPI):
                 app.state.content_search = content_search  # SPEC-P4.3 (desktop + scheduler), or None
                 app.state.file_search = file_search  # SPEC-P4.5 (desktop + scheduler), or None
                 app.state.extensions = extensions  # ExtensionHost (desktop mode), or None
-                app.state.graph = _build_graph(saver, extensions)
-                yield
+                async with _open_graph(app, saver, extensions):
+                    yield
     finally:
         await optimize_async(engine)  # refresh SQLite planner statistics; no-op on Postgres
 
@@ -151,22 +164,46 @@ def _extensions(app: FastAPI):
                                host_access=host_access)
 
 
-def _build_graph(saver, extensions=None):
-    """The supervisor graph, or None (chat endpoints then answer 503 with a clear reason)."""
-    from app.ai import model_providers
+@asynccontextmanager
+async def _open_graph(app: FastAPI, saver: BaseCheckpointSaver, extensions: ExtensionHost | None) -> AsyncIterator[None]:
+    """Keep graph construction inside the checkpointer and extension lifetimes."""
+    app.state.graph_task = None
+    if not config.DESKTOP:
+        app.state.graph = _build_graph(saver, extensions)
+        yield
+        return
 
-    if not model_providers.available():
-        # Without a model every message would wait through the client's retries and then fail
-        # with a vague error. Answer 503 with a clear reason instead (see routers/chat.get_graph).
-        logger.warning("No AI model is configured (GROQ_API_KEY, or another provider in LLM_PROVIDERS): "
-                       "chat is disabled until one is.")
-        return None
+    app.state.graph = None
+    task = asyncio.create_task(run_in_threadpool(_build_graph, saver, extensions), name="desktop-ai-warmup")
+    app.state.graph_task = task
+
+    def _publish(done: asyncio.Task) -> None:
+        # Readers that only look at app.state.graph (system status) see the graph once it is built.
+        if not done.cancelled() and done.exception() is None:
+            app.state.graph = done.result()
+
+    task.add_done_callback(_publish)
     try:
+        yield
+    finally:
+        await task
+        app.state.graph_task = None
+
+
+def _build_graph(saver: BaseCheckpointSaver, extensions: ExtensionHost | None) -> CompiledStateGraph | None:
+    """The supervisor graph, or None (chat endpoints then answer 503 with a clear reason)."""
+    try:
+        from app.ai import model_providers
+
+        if not model_providers.available():
+            logger.warning("No AI model is configured; chat is disabled until a provider is set.")
+            return None
         from app.ai.agents.supervisor import build_supervisor_graph
+
         return build_supervisor_graph(checkpointer=saver, extensions=extensions)
-    except Exception as e:
-        # Keep auth/health endpoints up; chat endpoints answer 503
-        logger.error(f"Could not build the agent graph: {e}")
+    except Exception as error:
+        # Provider initialization can fail independently of local data and authentication.
+        logger.error("Could not build the agent graph (%s)", type(error).__name__)
         return None
 
 
