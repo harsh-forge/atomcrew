@@ -17,6 +17,9 @@ lessons: [GOTCHAS.md](GOTCHAS.md) · what we build: [FINAL_PLAN.md](FINAL_PLAN.m
 | Step | Session name | Worktree | Claimed |
 |---|---|---|---|
 | P0.2 rerun of the 8 (owner moved it to Chat B; runs after ~15:30 IST 2026-12-08, fresh Groq quota) | Claude Chat B | `e:\agentos-wt\P0.2` (`step/P0.2`) | 2026-12-07 |
+| W1 website: Astro + Starlight site in `site/` (components, docs pages), Pages workflow builds it | Claude agent (website) | worktree of `build/desktop-v1` | 2026-12-20 |
+| W2 app screenshots for the site (headless Playwright, sample data, no real user data) | Claude agent (screenshots) | worktree of `build/desktop-v1` | 2026-12-20 |
+| W3 updater signing key + v0.2.0 release with working auto-update | main session | `build/desktop-v1` in `e:\agentos-core` | 2026-12-20 |
 
 ## Hand-off (next session starts here)
 
