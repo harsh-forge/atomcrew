@@ -1,18 +1,15 @@
 ---
-/** The app itself first (the Home screenshot), then one plain line and the two actions. The download script points
- *  the primary button at the visitor's installer once the release is known (DownloadSection). */
+/** The app itself first (HeroScene: the Home screenshot with live moments layered on it), then one plain line and
+ *  the two actions. The download script points the primary button at the visitor's installer once the release is known (DownloadSection). */
 import LinkButton from './LinkButton.astro'
-import Screenshot from './Screenshot.astro'
+import HeroScene from './HeroScene.astro'
 import { PRODUCT } from '../config'
-import { screenshot } from '../data/screenshots'
 import { withBase } from '../lib/paths'
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container">
-    <div class="visual">
-      <Screenshot shot={screenshot('home')} priority />
-    </div>
+    <HeroScene />
     <div class="intro">
       <div class="copy">
         <h1 id="hero-title">{PRODUCT} is a local-first AI assistant for your desktop.</h1>
@@ -41,7 +38,7 @@ import { withBase } from '../lib/paths'
     align-items: flex-start;
     justify-content: space-between;
     gap: 1.5rem 3rem;
-    margin-top: clamp(1.75rem, 4vw, 2.75rem);
+    margin-top: clamp(3rem, 6vw, 4.5rem);
   }
   .copy {
     display: grid;

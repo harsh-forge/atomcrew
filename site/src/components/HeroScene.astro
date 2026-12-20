@@ -1,0 +1,293 @@
+---
+/** The Home screenshot with three real moments of the app layered over its edges: an approval card, the Ctrl+K
+ *  file search and a watch notification. Decorative copies of the UI (the screenshot carries the alt text), so they
+ *  are hidden from assistive tech. They float gently unless the visitor prefers reduced motion. */
+import Screenshot from './Screenshot.astro'
+import { HERO_APPROVAL, HERO_SEARCH, HERO_TOAST } from '../data/hero'
+import { screenshot } from '../data/screenshots'
+---
+
+<div class="scene">
+  <div class="halo" aria-hidden="true"></div>
+  <Screenshot shot={screenshot('home')} priority />
+
+  <div class="fragment search" aria-hidden="true">
+    <div class="search-input">
+      <span class="query">{HERO_SEARCH.query}<span class="caret"></span></span>
+      <kbd>{HERO_SEARCH.shortcut}</kbd>
+    </div>
+    <ul>
+      {
+        HERO_SEARCH.results.map((result, i) => (
+          <li class:list={{ active: i === 0 }}>
+            <span class="file">{result.name}</span>
+            <span class="meta">
+              {result.where} · {result.when}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+
+  <div class="fragment approval" aria-hidden="true">
+    <p class="state"><span class="dot"></span>{HERO_APPROVAL.label}</p>
+    <p class="action">{HERO_APPROVAL.action}</p>
+    <dl>
+      {
+        HERO_APPROVAL.rows.map(([term, value]) => (
+          <>
+            <dt>{term}</dt>
+            <dd>{value}</dd>
+          </>
+        ))
+      }
+    </dl>
+    <div class="buttons">
+      <span class="approve">Approve</span>
+      <span class="reject">Reject</span>
+    </div>
+  </div>
+
+  <div class="fragment toast" aria-hidden="true">
+    <span class="source">{HERO_TOAST.source}</span>
+    <span class="text">{HERO_TOAST.text}</span>
+    <span class="when">{HERO_TOAST.when}</span>
+  </div>
+</div>
+
+<style>
+  .scene {
+    position: relative;
+    margin-inline: clamp(0rem, 4vw, 3.5rem);
+  }
+  .halo {
+    position: absolute;
+    inset: 12% 10% -4%;
+    background: radial-gradient(ellipse at 50% 45%, rgb(34 211 238 / 0.16), transparent 65%);
+    filter: blur(50px);
+    pointer-events: none;
+  }
+  .fragment {
+    position: absolute;
+    z-index: 2;
+    border-radius: var(--radius);
+    background: linear-gradient(150deg, rgb(12 26 54 / 0.94), rgb(6 12 30 / 0.96));
+    border: 1px solid var(--line-strong);
+    box-shadow:
+      0 24px 60px rgb(0 3 14 / 0.6),
+      inset 0 1px 0 rgb(190 238 255 / 0.08);
+    backdrop-filter: blur(10px);
+    font-size: 0.8125rem;
+    color: var(--fg);
+  }
+
+  /* Ctrl+K search, top right */
+  .search {
+    top: 7%;
+    right: -3.5rem;
+    width: 21rem;
+    padding: 0.5rem;
+  }
+  .search-input {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.7rem;
+    border-radius: var(--radius-sm);
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid var(--line);
+  }
+  .query {
+    font-size: 0.9375rem;
+  }
+  .caret {
+    display: inline-block;
+    width: 1.5px;
+    height: 1em;
+    margin-left: 2px;
+    vertical-align: -0.15em;
+    background: var(--accent);
+  }
+  kbd {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--fg-muted);
+    padding: 0.15rem 0.4rem;
+    border-radius: 6px;
+    border: 1px solid var(--line-strong);
+  }
+  .search ul {
+    list-style: none;
+    margin: 0.4rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 0.15rem;
+  }
+  .search li {
+    display: grid;
+    gap: 0.1rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: var(--radius-sm);
+  }
+  .search li.active {
+    background: rgb(34 211 238 / 0.1);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .file {
+    font-weight: 600;
+  }
+  .meta {
+    color: var(--fg-subtle);
+    font-size: 0.75rem;
+  }
+
+  /* approval card, bottom left */
+  .approval {
+    left: -3.5rem;
+    bottom: 9%;
+    width: 22rem;
+    padding: 1rem 1.1rem 1.1rem;
+    border-color: rgb(251 191 36 / 0.35);
+  }
+  .state {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: 650;
+    color: var(--warning);
+  }
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--warning);
+    box-shadow: 0 0 0 4px rgb(251 191 36 / 0.15);
+  }
+  .action {
+    margin: 0.6rem 0 0.5rem;
+    font-weight: 650;
+    font-size: 0.9375rem;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.3rem 0.9rem;
+    margin: 0;
+  }
+  dt {
+    color: var(--fg-subtle);
+    font-size: 0.6875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding-top: 0.1rem;
+  }
+  dd {
+    margin: 0;
+  }
+  .buttons {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.9rem;
+  }
+  .buttons span {
+    padding: 0.45rem 0.9rem;
+    border-radius: var(--radius-sm);
+    font-weight: 650;
+  }
+  .approve {
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .reject {
+    border: 1px solid var(--line-strong);
+  }
+
+  /* watch notification, bottom right */
+  .toast {
+    right: 6%;
+    bottom: -1.75rem;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.75rem;
+    align-items: baseline;
+    width: 21rem;
+    padding: 0.8rem 1rem;
+  }
+  .source {
+    grid-row: span 2;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: rgb(139 92 246 / 0.18);
+    color: #c4b5fd;
+    font-weight: 650;
+    font-size: 0.75rem;
+  }
+  .when {
+    color: var(--fg-subtle);
+    font-size: 0.75rem;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .fragment {
+      animation:
+        arrive 800ms var(--ease-out) both,
+        float 7s ease-in-out 900ms infinite;
+    }
+    .search {
+      animation-delay: 250ms, 1100ms;
+    }
+    .approval {
+      animation-delay: 450ms, 1300ms;
+      animation-duration: 800ms, 8s;
+    }
+    .toast {
+      animation-delay: 650ms, 1500ms;
+      animation-duration: 800ms, 6.5s;
+    }
+    .caret {
+      animation: blink 1.1s steps(1) infinite;
+    }
+  }
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(16px) scale(0.98);
+    }
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-6px);
+    }
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  @media (max-width: 80rem) {
+    .search {
+      right: -1rem;
+    }
+    .approval {
+      left: -1rem;
+    }
+  }
+  @media (max-width: 56rem) {
+    .scene {
+      margin-inline: 0;
+    }
+    .fragment {
+      position: static;
+      width: auto;
+      margin-top: 0.75rem;
+      animation: none;
+    }
+    .search,
+    .toast {
+      display: none;
+    }
+  }
+</style>
