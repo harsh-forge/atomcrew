@@ -553,7 +553,7 @@ providers would also need a model choice. Alternatives rejected: the key in the 
 (would be checkpointed), a graph per request (slow, and builds tools again), sessionStorage (survives reloads and
 is readable by any script on the page for longer than needed).
 
-## D-58 LangChain / LangGraph on the newest releases; the D-34 hold on langchain-anthropic ends (2026-12-07)
+## D-60 LangChain / LangGraph on the newest releases; the D-34 hold on langchain-anthropic ends (2026-12-07)
 **Decision:** P0.7 moves the whole stack to the newest stable releases (langchain 1.5.2, langchain-core 1.9.2,
 langgraph 1.2.25, langchain-groq 1.2.1, langchain-openai 1.8.7, langchain-anthropic 1.9.0, the checkpoint savers to
 their newest), which also brings the groq SDK 1.x and the openai SDK 3.x. Holds that stay: `pgvector` 0.3.6

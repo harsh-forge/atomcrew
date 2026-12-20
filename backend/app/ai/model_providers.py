@@ -1,10 +1,10 @@
-"""Which providers and models the agents use (SPEC-P0.5a, D-56): config in, `ResilientChat` out.
+"""Which providers and models the agents use (SPEC-P0.5a, D-58): config in, `ResilientChat` out.
 
 `app/providers` stays free of app imports (it is published on its own later); this module is the only glue. Every
 agent model call goes through `resilient()`: providers in `LLM_PROVIDERS` order, each only when it has its key and a
 model, with one process-wide circuit breaker so a provider that is down is skipped by every agent at once.
 
-A visitor of the shared demo may bring their own Groq key for their requests (SPEC-P0.5b, D-30, D-57):
+A visitor of the shared demo may bring their own Groq key for their requests (SPEC-P0.5b, D-30, D-59):
 `use_session_key` sets it for the current task only, and `chat()` then answers on that key alone.
 """
 from __future__ import annotations

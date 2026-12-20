@@ -1,7 +1,7 @@
 # SPEC-P0.5b: session-only Groq key on the shared demo
 
 **Step:** P0.5b · **Status:** implemented · **FINAL_PLAN:** §4.3 provider resilience · **Decisions:** D-19, D-30,
-D-57 · **Needs:** P0.5a (agents on `ResilientChat`)
+D-59 · **Needs:** P0.5a (agents on `ResilientChat`)
 
 ## Goal
 A visitor of the shared web demo who has used up the daily allowance pastes their own Groq key once and keeps

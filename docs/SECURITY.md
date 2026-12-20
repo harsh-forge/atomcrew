@@ -153,7 +153,7 @@ Per-minute windows are in memory (one process) — behind several instances use 
 ## Session-only keys (shared demo)
 
 `SESSION_KEYS_ENABLED=true` (never in desktop mode) lets a visitor send their own Groq key in `X-Groq-Session-Key`
-with chat requests (SPEC-P0.5b, D-57). It lives in a `ContextVar` for that turn only: never in the body,
+with chat requests (SPEC-P0.5b, D-59). It lives in a `ContextVar` for that turn only: never in the body,
 `RunnableConfig`, checkpoints, the audit log, metrics or logs, and LangSmith tracing is off for the turn. A malformed
 value is refused without being echoed. The visitor's calls use their own circuit breaker, so a bad key cannot make
 the shared model look down for everyone. The browser keeps it in memory only (gone on reload).

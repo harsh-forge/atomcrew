@@ -36,7 +36,7 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
   for `qwen/qwen3.8-27b`) are shared, and 429s turn into failed cases. Run one eval at a time (P0.7).
 - **A streamed Groq error has no status code.** A tool-call rejection on a streamed request is an SSE `error` event
   the SDK raises as a plain `APIError`; match the message text, not `status_code == 400` (`groq.py`, P0.7).
-- **Obsolete (P0.7, D-58):** ~~`langchain-anthropic` newer than 1.7.9 upgrades `langchain-core`~~; the stack is on
+- **Obsolete (P0.7, D-60):** ~~`langchain-anthropic` newer than 1.7.9 upgrades `langchain-core`~~; the stack is on
   the newest releases now. Upgrade it again only with a pinned before/after eval (D-34).
 - **`pip install -r requirements.txt` over an existing venv keeps old transitive packages** that still satisfy the
   ranges: after the P0.7 bump the venv kept the groq SDK 0.37 and openai 2.54, while a fresh install (CI, the frozen

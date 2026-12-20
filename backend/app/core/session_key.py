@@ -1,4 +1,4 @@
-"""The visitor's own Groq key on the shared demo (SPEC-P0.5b, D-30, D-57): one header, validated here.
+"""The visitor's own Groq key on the shared demo (SPEC-P0.5b, D-30, D-59): one header, validated here.
 
 The key arrives with each chat request in `X-Groq-Session-Key`, is used for that request only and is never stored,
 logged or echoed back: error messages describe the problem without repeating the value.

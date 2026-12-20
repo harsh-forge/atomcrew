@@ -1,4 +1,4 @@
-"""SPEC-P0.5b: the visitor's own Groq key on the shared demo (D-30, D-57)."""
+"""SPEC-P0.5b: the visitor's own Groq key on the shared demo (D-30, D-59)."""
 from __future__ import annotations
 
 import pytest

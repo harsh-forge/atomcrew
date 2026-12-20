@@ -1,7 +1,7 @@
 # SPEC-P0.7: refresh the LangChain / LangGraph stack
 
 **Step:** P0.7 · **Status:** done (eval recorded raw, see Results) · **FINAL_PLAN:** §12 rule 8 · **Decisions:** D-34,
-D-38, D-56, D-58 · **Needs:** P0.2 (eval harness), P0.5 (agents on `ResilientChat`; its pinned `p05a` run is the "before")
+D-38, D-58, D-60 · **Needs:** P0.2 (eval harness), P0.5 (agents on `ResilientChat`; its pinned `p05a` run is the "before")
 
 ## Goal
 The agent stack runs on the newest stable LangChain / LangGraph releases (and the provider SDKs they pull in) on
@@ -80,7 +80,7 @@ body text `classify` reads (`test_providers` builds real SDK exceptions). `creat
 
 Found on the way, not caused by the upgrade: `test_fixes.py::test_83_fallback_chain_is_built_from_config` failed on
 `step/P0.5` itself (old pins) because P0.5b put `SessionAwareChat` in front of the `ResilientChat`; the test now reads
-`.server` (fixed on `step/P0.5` itself, f306292).
+`.server` (fixed on `step/P0.5` itself, 8ee51e2).
 
 **Tests** (the 17 related files of the Tests list, `-p no:cacheprovider`):
 
@@ -93,9 +93,9 @@ Found on the way, not caused by the upgrade: `test_fixes.py::test_83_fallback_ch
 
 `pip check` clean on all three; `ruff check .` clean.
 
-**Fix found by the eval (2026-12-08, @FIXHASH@):** on a streamed request Groq sends a tool-call rejection as an SSE
+**Fix found by the eval (2026-12-08, 62b2427; made on `step/P0.5` and `step/P0.7` alike, landed once):** on a streamed request Groq sends a tool-call rejection as an SSE
 `error` event; the groq SDK raises it as a plain `APIError` **with no status code** (0.37.1 and 1.7.0 alike: same
-`_streaming.py`), so `GroqProvider.classify` (which wanted status 400) returned `REQUEST` and the D-56 "retry the same
+`_streaming.py`), so `GroqProvider.classify` (which wanted status 400) returned `REQUEST` and the D-58 "retry the same
 model at once" never ran in a real chat. P0.2's old-stack `after` run shows the same status-less text. Now a
 rejection with status 400 **or none** is `TOOL_CALL`; three `test_providers` tests (two fail without the fix): 58
 passed on 3.11, 3.12 and 3.13, `test_model_providers` 17 passed, ruff clean. Not caused by the upgrade; `p05a` and

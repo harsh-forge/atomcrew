@@ -1,7 +1,7 @@
 # SPEC-P0.5a: agents run on the provider layer (`ResilientChat`)
 
 **Step:** P0.5a (P0.5 split: the session-only demo key D-30 is **P0.5b**) · **Status:** implemented, eval 43/45 (one case below baseline, owner decides, see Results) · **FINAL_PLAN:** §4.3
-provider resilience · **Decisions:** D-17, D-27, D-56 · **Needs:** P0.2 (the pinned "after" eval as the comparison)
+provider resilience · **Decisions:** D-17, D-27, D-58 · **Needs:** P0.2 (the pinned "after" eval as the comparison)
 
 ## Goal
 Every model call of the agents (workers, supervisor, JSON calls, streamed text) goes through `app/providers`:
@@ -71,7 +71,7 @@ answer still comes from `GROQ_MODEL`; the state file records the pin as before.
 Unit tests (2026-12-07): test_providers + test_model_providers + test_agents + test_morning_brief 87 passed;
 test_model_providers, test_no_key, test_health, test_search_api, test_mail_triage, test_units 114 passed, 1 skipped;
 test_fixes (-k "groq_key or friendly or 83 or review") 6 passed; test_search_nlq + test_doctor 90 passed; ruff clean.
-Eval `p05a` (2026-12-08, 45 cases, pinned `qwen/qwen3.8-27b`, no fallback, code c41905e + 519b6b1 + f306292, so
+Eval `p05a` (2026-12-08, 45 cases, pinned `qwen/qwen3.8-27b`, no fallback, code 319a815 + 12d26c5 + 8ee51e2, so
 P0.5b is in as a pass-through; 1 session on one key, 1621 s; state untracked in `evals/results/p05a.json`):
 **43/45 raw**. Baseline 44/45, P0.2 after 36/45 (its rerun of the 8 not recorded yet).
 
@@ -84,7 +84,7 @@ P0.5b is in as a pass-through; 1 session on one key, 1621 s; state untracked in 
 
 `calc-percent` ("What is 15% of 2400?"): the turn ended "couldn't handle this request". The raw error (diagnostic
 rerun) was the model's tool call `calculator Kurd` rejected **mid-stream**, as a `groq.APIError` with no HTTP status,
-which `classify` (400 only) called `REQUEST`, so it was not retried. Fixed in 975e389 (the markers count for a 400 or
+which `classify` (400 only) called `REQUEST`, so it was not retried. Fixed in 62b2427 (the markers count for a 400 or
 no status; 3 new tests). Re-measured afterwards: the retry now fires, but in that try the model wrote a bad call 3
 times in a row (`missing properties: 'expression'`; temperature 0). Single tries of the case before the fix passed
 3 of 3. The case is flaky on this model; `p05a` stays the raw number for the committed code. **Not marked done:**

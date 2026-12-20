@@ -31,7 +31,7 @@ aiosqlite==0.22.1
 alembic==1.20.1
 asyncpg==0.32.0
 psycopg[binary,pool]==3.3.9
-pgvector==0.3.6  # held: langchain-postgres 0.0.19, still its newest release, needs <0.4 (D-58)
+pgvector==0.3.6  # held: langchain-postgres 0.0.19, still its newest release, needs <0.4 (D-60)
 redis==8.2.0
 
 google-api-python-client==2.203.0
