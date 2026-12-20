@@ -45,6 +45,7 @@ silently contradicted: if the code must differ, change the spec in the same comm
 | [SPEC-P6.1-radial-menu.md](SPEC-P6.1-radial-menu.md) | P6.1 | done (by-hand check: owner) |
 | [SPEC-P6.2-orb-overlay.md](SPEC-P6.2-orb-overlay.md) | P6.2 | done (by-hand check: owner) |
 | [SPEC-P4.4-plain-language-search.md](SPEC-P4.4-plain-language-search.md) | P4.4 | done |
+| [SPEC-P7.4c-desktop-launch-follow-up.md](SPEC-P7.4c-desktop-launch-follow-up.md) | P7.4c | in verification |
 
 ## Template
 

@@ -17,6 +17,8 @@ describe('SettingsPanel', () => {
     const { client, settings } = fakeClient()
     renderWithApi(<SettingsPanel />, client)
     const field = await screen.findByLabelText('Groq API key')
+    expect(field).toHaveValue('')
+    expect(field).toHaveAttribute('placeholder', 'gsk_…')
     fireEvent.change(field, { target: { value: 'gsk_secret' } })
     fireEvent.click(screen.getAllByRole('button', { name: 'Save' })[0]!)
     await waitFor(() => expect(settings.setKey).toHaveBeenCalledWith('groq', 'gsk_secret'))

@@ -10,7 +10,11 @@ describe('FirstRunWizard', () => {
     const restart = vi.fn(async () => {})
     renderWithApi(<FirstRunWizard restart={restart} />, client)
 
-    fireEvent.change(screen.getByLabelText('Groq API key'), { target: { value: 'gsk_x' } })
+    const field = screen.getByLabelText('Groq API key')
+    expect(field).toHaveValue('')
+    expect(field).toHaveAttribute('placeholder', 'gsk_…')
+    expect(screen.getByText(/Paste your own Groq API key/)).toBeInTheDocument()
+    fireEvent.change(field, { target: { value: 'gsk_x' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save key and continue' }))
     await waitFor(() => expect(settings.setKey).toHaveBeenCalledWith('groq', 'gsk_x'))
 

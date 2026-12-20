@@ -9,7 +9,7 @@ use tauri_plugin_autostart::ManagerExt;
 
 use crate::brand::DISPLAY_NAME;
 use crate::shortcut::show_main_window;
-use crate::sidecar::{BackendStatus, State};
+use crate::sidecar::{BackendStatus, State, Supervisor};
 
 const TRAY_ID: &str = "agentos-tray";
 const SHOW_ID: &str = "show";
@@ -88,13 +88,23 @@ pub fn install(app: &AppHandle) -> tauri::Result<()> {
                         let _ = autostart_for_events.set_checked(enabled);
                     }
                 }
-                Some(TrayAction::Quit) => app.exit(0),
+                Some(TrayAction::Quit) => quit_app(app),
                 None => {}
             },
         )
         .build(app)?;
     app.manage(TrayControls { backend, autostart });
     Ok(())
+}
+
+/// Stops the child while the UI thread can still process queued events, then exits the shell.
+fn quit_app(app: &AppHandle) {
+    let handle = app.clone();
+    tauri::async_runtime::spawn(async move {
+        let supervisor = handle.state::<Supervisor>().inner().clone();
+        supervisor.shutdown().await;
+        handle.exit(0);
+    });
 }
 
 /// Reflects the supervised backend state in the disabled tray menu item.

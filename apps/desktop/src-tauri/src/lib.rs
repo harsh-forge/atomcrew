@@ -28,6 +28,14 @@ pub fn run() {
     // Only release builds merged with tauri.updater.conf.json and the owner's key can update (SPEC-P7.1).
     let updates_enabled = updater::is_configured(context.config().plugins.0.get("updater"));
     let mut builder = tauri::Builder::default();
+    #[cfg(desktop)]
+    {
+        builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
+            if !args.iter().any(|arg| arg == "--hidden") {
+                let _ = shortcut::show_main_window(app);
+            }
+        }));
+    }
     if updates_enabled {
         builder = builder.plugin(tauri_plugin_updater::Builder::new().build());
     }
@@ -111,7 +119,7 @@ pub fn run() {
         if let RunEvent::Exit = event {
             // Stop the backend before the process ends (the Job Object is the safety net if this is skipped).
             let supervisor = app.state::<Supervisor>().inner().clone();
-            tauri::async_runtime::block_on(async move { supervisor.stop().await });
+            tauri::async_runtime::block_on(async move { supervisor.shutdown().await });
         }
     });
 }

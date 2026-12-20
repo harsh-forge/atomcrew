@@ -33,6 +33,14 @@ class RegistryError(Exception):
     """The registry or a download failed. Messages are user-safe (no query strings, no bodies)."""
 
 
+class RegistryHttpError(RegistryError):
+    """An HTTP failure from the registry or release host."""
+
+    def __init__(self, url: str, status_code: int) -> None:
+        self.status_code = status_code
+        super().__init__(f"{safe_url(url)} answered HTTP {status_code}")
+
+
 class RegistryEntry(BaseModel):
     """One extension release offered by the registry. Unknown fields are ignored: newer registries may add some."""
 
@@ -153,7 +161,7 @@ class HttpxFetcher:
                                          event_hooks={"request": [_https_only]}) as client:
                 async with client.stream("GET", url) as response:
                     if response.status_code != 200:
-                        raise RegistryError(f"{safe_url(url)} answered HTTP {response.status_code}")
+                        raise RegistryHttpError(url, response.status_code)
                     received = 0
                     async for chunk in response.aiter_bytes():
                         received += len(chunk)

@@ -146,6 +146,11 @@ cause → fix/rule**. Newest at the top of each section. Never delete an entry; 
 - **Timing measurements are meaningless while other sessions build or test** (CPU at 90-100 %, 300 MB free RAM:
   `/health` went from 2 s to 12-38 s and `rustc` was killed). Check `LoadPercentage` first; compare variants
   interleaved under the same load. Build Rust with `cargo -j 2` when memory is short.
+- **The graph can spend significant time creating provider clients before its first model request.** On Windows
+  the startup trace showed repeated TLS certificate-bundle loads during Groq client creation. Measure configured
+  startup as well as keyless startup when comparing backend readiness.
+- **A retry window can hide slow failures indefinitely.** Two 60 s startup timeouts can age the first failure
+  out of a 120 s window before the next attempt. Count consecutive failures and reset the budget after a sustained healthy run.
 - **A child's stdout can hit EOF a moment before Windows reports its exit status.** Wait briefly on `child.wait()`
   before writing the failure reason, or it says "closed its output" instead of "exited (code 3)".
 - **uvicorn writes access logs to stdout.** A sidecar whose stdout is a pipe nobody reads blocks once the pipe

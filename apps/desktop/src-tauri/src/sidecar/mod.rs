@@ -58,7 +58,14 @@ pub struct BackendStatus {
 
 impl BackendStatus {
     fn bare(state: State) -> Self {
-        Self { state, base_url: None, token: None, attempt: None, reason: None, stderr_tail: None }
+        Self {
+            state,
+            base_url: None,
+            token: None,
+            attempt: None,
+            reason: None,
+            stderr_tail: None,
+        }
     }
 }
 
@@ -71,13 +78,33 @@ struct Running {
     job: job::Job,
 }
 
+struct Supervision {
+    stop: watch::Sender<bool>,
+    task: tauri::async_runtime::JoinHandle<()>,
+}
+
+#[derive(Default)]
+struct Lifecycle {
+    active: Option<Supervision>,
+    closed: bool,
+}
+
+impl Lifecycle {
+    async fn stop(&mut self) {
+        if let Some(active) = &mut self.active {
+            let _ = active.stop.send(true);
+            let _ = (&mut active.task).await;
+            self.active = None;
+        }
+    }
+}
+
 #[derive(Clone)]
 pub struct Supervisor {
     launcher: Launcher,
     status: Arc<Mutex<BackendStatus>>,
     sink: StatusSink,
-    stop_tx: Arc<Mutex<Option<watch::Sender<bool>>>>,
-    task: Arc<tokio::sync::Mutex<Option<tauri::async_runtime::JoinHandle<()>>>>,
+    lifecycle: Arc<tokio::sync::Mutex<Lifecycle>>,
     tail: stderr::Tail,
 }
 
@@ -92,37 +119,41 @@ impl Supervisor {
             launcher,
             status: Arc::new(Mutex::new(BackendStatus::bare(State::Stopped))),
             sink,
-            stop_tx: Arc::new(Mutex::new(None)),
-            task: Arc::new(tokio::sync::Mutex::new(None)),
+            lifecycle: Arc::new(tokio::sync::Mutex::new(Lifecycle::default())),
             tail: stderr::Tail::default(),
         }
     }
 
     pub fn status(&self) -> BackendStatus {
-        self.status.lock().map(|s| s.clone()).unwrap_or_else(|_| BackendStatus::bare(State::Failed))
+        self.status
+            .lock()
+            .map(|s| s.clone())
+            .unwrap_or_else(|_| BackendStatus::bare(State::Failed))
     }
 
     /// Starts the supervision loop (stops a previous one first).
     pub async fn start(&self) {
-        self.stop().await;
-        let (tx, rx) = watch::channel(false);
-        if let Ok(mut slot) = self.stop_tx.lock() {
-            *slot = Some(tx);
+        let mut lifecycle = self.lifecycle.lock().await;
+        if lifecycle.closed {
+            return;
         }
-        let this = self.clone();
-        let handle = tauri::async_runtime::spawn(async move { this.run(rx).await });
-        *self.task.lock().await = Some(handle);
+        lifecycle.stop().await;
+        let (stop, receiver) = watch::channel(false);
+        let supervisor = self.clone();
+        let task = tauri::async_runtime::spawn(async move { supervisor.run(receiver).await });
+        lifecycle.active = Some(Supervision { stop, task });
     }
 
-    /// Stops the backend (gracefully, then the whole process tree) and waits for the loop to end.
+    /// Stops the backend and waits for the child to exit before allowing a new start.
     pub async fn stop(&self) {
-        let tx = self.stop_tx.lock().ok().and_then(|mut slot| slot.take());
-        if let Some(tx) = tx {
-            let _ = tx.send(true);
-        }
-        if let Some(handle) = self.task.lock().await.take() {
-            let _ = handle.await;
-        }
+        self.lifecycle.lock().await.stop().await;
+    }
+
+    /// Stops the backend and rejects later starts while the shell is exiting.
+    pub async fn shutdown(&self) {
+        let mut lifecycle = self.lifecycle.lock().await;
+        lifecycle.closed = true;
+        lifecycle.stop().await;
     }
 
     fn set(&self, status: BackendStatus) {
@@ -134,95 +165,94 @@ impl Supervisor {
 
     async fn run(&self, mut stop: watch::Receiver<bool>) {
         let mut backoff = Backoff::default();
-        let mut attempt = 0;
+        self.set(BackendStatus::bare(State::Starting));
         loop {
-            let state = if attempt == 0 { State::Starting } else { State::Restarting };
-            self.set(BackendStatus { attempt: (attempt > 0).then_some(attempt), ..BackendStatus::bare(state) });
-
-            let reason = tokio::select! {
-                _ = stop.changed() => { self.set(BackendStatus::bare(State::Stopped)); return; }
-                launched = self.launch() => match launched {
-                    Ok((running, ready)) => {
-                        backoff.reset();
-                        self.set(ready);
-                        match self.watch(running, &mut stop).await {
-                            None => { self.set(BackendStatus::bare(State::Stopped)); return; }
-                            Some(reason) => reason,
-                        }
-                    }
-                    Err(reason) => reason,
-                },
+            let reason = match self.launch(&mut stop).await {
+                Ok(Some((running, ready))) => {
+                    let ready_at = Instant::now();
+                    self.set(ready);
+                    let Some(reason) = self.watch(running, &mut stop).await else {
+                        break;
+                    };
+                    backoff.record_uptime(ready_at.elapsed());
+                    reason
+                }
+                Ok(None) => break,
+                Err(reason) => reason,
             };
 
-            match backoff.record_failure(Instant::now()) {
+            let stderr_tail = Some(self.tail.text()).filter(|text| !text.is_empty());
+            match backoff.record_failure() {
                 Decision::GiveUp => {
                     self.set(BackendStatus {
                         reason: Some(reason),
-                        stderr_tail: Some(self.tail.text()).filter(|t| !t.is_empty()),
+                        stderr_tail,
                         ..BackendStatus::bare(State::Failed)
                     });
                     return;
                 }
-                Decision::Retry { attempt: next, delay } => {
-                    attempt = next;
+                Decision::Retry { attempt, delay } => {
+                    self.set(BackendStatus {
+                        attempt: Some(attempt),
+                        reason: Some(reason),
+                        stderr_tail,
+                        ..BackendStatus::bare(State::Restarting)
+                    });
                     tokio::select! {
-                        _ = stop.changed() => { self.set(BackendStatus::bare(State::Stopped)); return; }
+                        _ = stop.changed() => break,
                         _ = sleep(delay) => {}
                     }
                 }
             }
         }
+        self.set(BackendStatus::bare(State::Stopped));
     }
 
-    /// Spawns the backend, reads its handshake, waits for `/health`. Errors are user-facing reasons.
-    async fn launch(&self) -> Result<(Running, BackendStatus), String> {
+    /// Spawns the backend and reaps it if startup is cancelled or fails.
+    async fn launch(
+        &self,
+        stop: &mut watch::Receiver<bool>,
+    ) -> Result<Option<(Running, BackendStatus)>, String> {
+        if *stop.borrow() {
+            return Ok(None);
+        }
         self.tail.clear();
         let port = net::free_port().map_err(|e| format!("no free local port: {e}"))?;
         let job = job::Job::new().map_err(|e| format!("could not create a job object: {e}"))?;
         let mut child = self.launcher.command(port).spawn().map_err(|e| {
-            format!("could not start the backend ({}): {e}. Is it installed?", self.launcher.program.display())
+            format!(
+                "could not start the backend ({}): {e}. Is it installed?",
+                self.launcher.program.display()
+            )
         })?;
-        job.assign(job::process_ref(&child)).map_err(|e| format!("could not track the backend process: {e}"))?;
+        job.assign(job::process_ref(&child))
+            .map_err(|e| format!("could not track the backend process: {e}"))?;
         if let Some(err) = child.stderr.take() {
             stderr::drain(err, self.tail.clone());
         }
         let stdout = child.stdout.take().ok_or("backend stdout not captured")?;
-        let mut running = Running { stdin: child.stdin.take(), child, job };
-
-        let handshake = match timeout(HANDSHAKE_TIMEOUT, read_handshake(stdout)).await {
-            Ok(Some(handshake)) if handshake.port == port => handshake,
-            Ok(Some(_)) => return Err(shutdown(running, "backend reported a different port").await),
-            Ok(None) => {
-                let reason = exit_reason(&mut running.child, "before the handshake").await;
-                return Err(shutdown(running, &reason).await);
-            }
-            Err(_) => return Err(shutdown(running, "backend did not answer within 60 s").await),
+        let mut running = Running {
+            stdin: child.stdin.take(),
+            child,
+            job,
         };
 
-        let deadline = Instant::now() + HEALTH_TIMEOUT;
-        loop {
-            if let Ok(Some(_)) = running.child.try_wait() {
-                return Err(exit_reason(&mut running.child, "during startup").await);
-            }
-            if net::health_ok(port).await {
-                break;
-            }
-            if Instant::now() >= deadline {
-                return Err(shutdown(running, "backend did not become healthy within 60 s").await);
-            }
-            sleep(HEALTH_POLL).await;
+        tokio::select! {
+            biased;
+            _ = stop.changed() => { stop_gracefully(running).await; Ok(None) }
+            result = wait_ready(&mut running.child, stdout, port) => match result {
+                Ok(ready) => Ok(Some((running, ready))),
+                Err(reason) => { stop_gracefully(running).await; Err(reason) }
+            },
         }
-
-        let ready = BackendStatus {
-            base_url: Some(format!("http://127.0.0.1:{port}")),
-            token: Some(handshake.token),
-            ..BackendStatus::bare(State::Ready)
-        };
-        Ok((running, ready))
     }
 
     /// Waits until the backend exits (→ `Some(reason)`) or a stop is requested (→ `None`, backend stopped).
-    async fn watch(&self, mut running: Running, stop: &mut watch::Receiver<bool>) -> Option<String> {
+    async fn watch(
+        &self,
+        mut running: Running,
+        stop: &mut watch::Receiver<bool>,
+    ) -> Option<String> {
         tokio::select! {
             status = running.child.wait() => Some(match status {
                 Ok(s) => format!("backend stopped unexpectedly ({s})"),
@@ -233,12 +263,49 @@ impl Supervisor {
     }
 }
 
+/// Waits for the private handshake and for the backend to answer the local readiness probe.
+async fn wait_ready(
+    child: &mut Child,
+    stdout: tokio::process::ChildStdout,
+    port: u16,
+) -> Result<BackendStatus, String> {
+    let handshake = match timeout(HANDSHAKE_TIMEOUT, read_handshake(stdout)).await {
+        Ok(Some(handshake)) if handshake.port == port => handshake,
+        Ok(Some(_)) => return Err("backend reported a different port".into()),
+        Ok(None) => return Err(exit_reason(child, "before the handshake").await),
+        Err(_) => return Err("backend did not report its startup handshake within 60 s".into()),
+    };
+
+    let deadline = Instant::now() + HEALTH_TIMEOUT;
+    loop {
+        if let Ok(Some(_)) = child.try_wait() {
+            return Err(exit_reason(child, "during startup").await);
+        }
+        if net::health_ok(port).await {
+            return Ok(BackendStatus {
+                base_url: Some(format!("http://127.0.0.1:{port}")),
+                token: Some(handshake.token),
+                ..BackendStatus::bare(State::Ready)
+            });
+        }
+        if Instant::now() >= deadline {
+            return Err(
+                "backend reported its handshake but did not answer the readiness check within 60 s"
+                    .into(),
+            );
+        }
+        sleep(HEALTH_POLL).await;
+    }
+}
+
 /// Reads stdout lines until the handshake; keeps draining the pipe afterwards so the child never blocks on it.
 async fn read_handshake(stdout: tokio::process::ChildStdout) -> Option<handshake::Handshake> {
     let mut lines = BufReader::new(stdout).lines();
     while let Ok(Some(line)) = lines.next_line().await {
         if let Some(found) = handshake::parse(&line) {
-            tauri::async_runtime::spawn(async move { while let Ok(Some(_)) = lines.next_line().await {} });
+            tauri::async_runtime::spawn(async move {
+                while let Ok(Some(_)) = lines.next_line().await {}
+            });
             return Some(found);
         }
     }
@@ -257,15 +324,13 @@ async fn exit_reason(child: &mut Child, when: &str) -> String {
 /// Close stdin (the backend shuts down cleanly), wait briefly, then end the whole process tree.
 async fn stop_gracefully(mut running: Running) {
     drop(running.stdin.take());
-    if timeout(GRACEFUL_STOP, running.child.wait()).await.is_err() {
+    if !matches!(
+        timeout(GRACEFUL_STOP, running.child.wait()).await,
+        Ok(Ok(_))
+    ) {
         running.job.terminate();
         let _ = running.child.kill().await;
     }
-}
-
-async fn shutdown(running: Running, reason: &str) -> String {
-    stop_gracefully(running).await;
-    reason.to_string()
 }
 
 #[cfg(test)]

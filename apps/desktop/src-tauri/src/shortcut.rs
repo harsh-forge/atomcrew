@@ -26,6 +26,9 @@ pub fn show_main_window(app: &AppHandle) -> Result<(), String> {
     window
         .show()
         .map_err(|error| format!("Could not show {DISPLAY_NAME}: {error}"))?;
+    window
+        .unminimize()
+        .map_err(|error| format!("Could not restore {DISPLAY_NAME}: {error}"))?;
     crate::orb::on_main_shown(app); // SPEC-P6.2
     window
         .set_focus()

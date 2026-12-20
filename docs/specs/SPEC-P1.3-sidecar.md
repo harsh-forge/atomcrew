@@ -18,9 +18,10 @@ direct child; we add a Windows Job Object and an exit-with-parent pipe for the w
 ## User flows
 1. App opens → status `starting` → backend healthy → `ready {baseUrl, token}` (UI shows "Connected").
 2. Backend fails to start (no `atomcrew` on PATH, port taken, crash on import) → retries with back-off
-   (1 s, 2 s, 4 s … 30 s); 5 failures within 2 minutes → `failed {reason, stderrTail}`; UI shows the reason and a
+   (1 s, 2 s, 4 s … 30 s) and shows the last error during retries. Five consecutive failures → `failed {reason, stderrTail}`; UI shows the reason and a
    **Retry** button (`restart_backend`).
-3. Backend dies while running → `restarting {attempt}` → same back-off → `ready` again (new port and token reuse).
+3. Backend dies while running → `restarting {attempt, reason, stderrTail?}` → same back-off → `ready` again (new port and token reuse).
+   Two minutes of healthy operation reset the retry budget.
 4. User quits / closes the app → backend stopped; if the shell is killed, Windows kills the job's processes and the
    backend also exits when its stdin closes (all OSes).
 
