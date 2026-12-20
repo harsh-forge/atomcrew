@@ -78,7 +78,7 @@ PLACES: tuple[Place, ...] = (
     Place("apps/desktop/e2e/*", STORED, "localStorage key `agentos.appearance` (keep); the expected welcome heading (rename)"),
     # the repository URL
     Place(".github/ISSUE_TEMPLATE/config.yml", REPO_URL, "links to the repository"),
-    Place("apps/desktop/src-tauri/tauri.updater.conf.json", REPO_URL, "update feed URL (installed apps keep the old one)"),
+    Place("apps/desktop/src-tauri/tauri.updater.conf.json", REPO_URL, "update feed URL (installed apps keep the old one; GitHub redirects it)"),
     Place("frontend/src/env.ts", REPO_URL, "install link default"),
     Place("frontend/.env.example", REPO_URL, "install link (repository), product name (rename)"),
     Place("site/app.js", REPO_URL, "`REPO`: the releases the download page lists"),

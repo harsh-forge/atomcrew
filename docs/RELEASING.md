@@ -7,7 +7,7 @@ How a new version gets from the repo to the download site. One command bumps the
 | What | Where |
 |---|---|
 | Installers (Windows, macOS, Ubuntu) | GitHub Releases of this repo, **only the newest two versions** (current + previous) |
-| Download site | `site/` → GitHub Pages: https://harsh28-raj.github.io/agentos-core/ |
+| Download site | `site/` → GitHub Pages: https://harsh-forge.github.io/atomcrew/ |
 | Build + publish + clean-up | `.github/workflows/release.yml` (runs on a pushed tag `v*`) |
 | Site deploy | `.github/workflows/pages.yml` (runs when `site/` changes) |
 | Version bump | `scripts/bump_version.py` |

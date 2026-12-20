@@ -160,7 +160,7 @@ EXTENSIONS_ENABLED = DESKTOP and _bool("EXTENSIONS_ENABLED", True)
 # Where the extension registry's index.json lives (SPEC-P3.3). https only; releases verify against shipped keys.
 EXTENSIONS_REGISTRY_URL = os.getenv(
     "EXTENSIONS_REGISTRY_URL",
-    "https://raw.githubusercontent.com/Harsh28-raj/agentos-extensions/main/index.json")  # repo name, not the product
+    f"https://raw.githubusercontent.com/harsh-forge/{brand.NAME}-extensions/main/index.json")  # D-61
 # The port this backend listens on; `atomcrew serve` sets it from --port. Extensions call the host API there (SPEC-P5.4b).
 PORT = int(os.getenv("PORT", "10000"))
 

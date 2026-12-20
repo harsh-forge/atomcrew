@@ -4,7 +4,7 @@
 >
 > **Product name:** AtomCrew (D-56; it replaced the working name "AgentOS", which was too common and taken on PyPI). Logo: a rising A of two chevrons with a glowing lead agent, `packages/shared/src/logo.svg` (D-57). All names (package, CLI command, `~/.<name>/` folder, keychain service, installer) read from **one constant**, so the rename is a single change.
 >
-> **Canonical repo:** `Harsh28-raj/agentos-core` (code, CI, deployment and issues live there).
+> **Canonical repo:** `harsh-forge/atomcrew` (until 2026-12-20 `Harsh28-raj/agentos-core`, D-61) (code, CI, deployment and issues live there).
 
 ---
 

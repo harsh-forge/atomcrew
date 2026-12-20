@@ -10,7 +10,6 @@ NAMES = (brand.NAME, *brand.LEGACY_NAMES)  # neither the current nor an old name
 # Literal names that must NOT follow a rename (stored data) or that sit in agent code frozen until the evals.
 ALLOWED = {
     "core/brand.py": None,                               # the constants themselves (and the old names)
-    "core/config.py": {"agentos-extensions"},            # the registry's GitHub repository, not the product
     "core/desktop.py": {"local@agentos.desktop"},        # stored identity of the desktop user
     "routers/chat.py": {"agentos_new:"},                 # stored checkpoint thread-key prefix
     "routers/system.py": {"agentos_new:"},

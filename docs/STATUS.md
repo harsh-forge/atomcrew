@@ -37,6 +37,9 @@ never two on the same worktree. **Tests: run only the changed / related test fil
    AgentOS install is adopted on first start), with a new logo (D-57: `packages/shared/src/logo.svg`, icons from
    `python scripts/brand_icons.py`). The agent prompt says "You are AtomCrew" since 2026-12-20 (`app/ai/prompts.py`
    reads `brand.DISPLAY_NAME`; its eval run waits for Groq quota). Left of P7.4b: final eval numbers, demo (owner).
+   **Repository moves to `harsh-forge/atomcrew`** (D-61, 2026-12-20): links in code and docs already point there; the
+   owner creates the `harsh-forge` organization, transfers `Harsh28-raj/agentos-core` and renames it `atomcrew`, then
+   `git remote set-url origin https://github.com/harsh-forge/atomcrew.git`. Check Render / Vercel still deploy after it.
    **P0.5 and P0.7 landed 2026-12-20** (finished 2026-12-08 on `step/P0.5` / `step/P0.7`, never pushed; cherry-picked
    onto this branch, their decisions renumbered D-58 provider layer, D-59 session key, D-60 LangChain refresh):
    eval raw baseline 44/45 → P0.2 `after` 36/45 → `p05a` 43/45 → `p07` 37/45 (Groq free-tier 429s; 4 cases not yet

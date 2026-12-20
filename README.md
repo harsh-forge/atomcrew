@@ -9,8 +9,8 @@ triage mail, watch for replies, and see what your laptop and your AI spending ar
 machine. Open source, MIT.**
 
 [**Developer docs**](docs/README.md) ·
-[**Report a bug**](https://github.com/Harsh28-raj/agentos-core/issues) ·
-[**Request a feature**](https://github.com/Harsh28-raj/agentos-core/issues)
+[**Report a bug**](https://github.com/harsh-forge/atomcrew/issues) ·
+[**Request a feature**](https://github.com/harsh-forge/atomcrew/issues)
 
 </div>
 
@@ -36,7 +36,7 @@ today; more providers (OpenAI, Anthropic, OpenAI-compatible hosts, Ollama) are b
 
 ## Install (Windows)
 
-1. Download `setup.exe` from [Releases](https://github.com/Harsh28-raj/agentos-core/releases). The app updates
+1. Download `setup.exe` from [Releases](https://github.com/harsh-forge/atomcrew/releases). The app updates
    itself; each update is signature-checked.
 2. Start it. The first-run wizard asks for a [Groq key](https://console.groq.com/keys) (optional, stored in the
    Windows Credential Manager) and the folders to search inside.
@@ -98,8 +98,8 @@ You need Python 3.11+, Node 22+, pnpm (the version is pinned in `package.json`) 
 the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
-git clone https://github.com/Harsh28-raj/agentos-core.git
-cd agentos-core
+git clone https://github.com/harsh-forge/atomcrew.git
+cd atomcrew
 pnpm install
 cd backend && python -m venv .venv && .venv\Scripts\activate && pip install -r requirements-dev.txt && cd ..
 pnpm --filter desktop tauri dev      # the shell starts the backend from backend/ itself

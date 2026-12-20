@@ -310,7 +310,7 @@ the plan's phases. Unchanged: rename before launch (D-31), launch after v1.0 (D-
 own provider layer (D-17, D-27, D-34), the numpy memory store (D-25). Corrected on adoption: approvals and one-time-code
 redaction are enforced by the core for every extension; only first-party extensions install until a real sandbox
 exists; collectors are self-contained packages run by the one core scheduler; phase 0 and the estimate reflect work
-already done (73–103 working days to v1.0). The canonical repository is `Harsh28-raj/agentos-core`.
+already done (73–103 working days to v1.0). The canonical repository is `Harsh28-raj/agentos-core` (moved to `harsh-forge/atomcrew`, D-61).
 **Why:** One plan for both contributors. A separate process gives crash isolation and separate dependencies, not
 security, so the approval and privacy guarantees (CLAUDE.md rule 3, D-7) must not depend on extension code.
 
@@ -567,3 +567,16 @@ retried (fixed in `groq.py`, SPEC-P0.7 Results).
 **Why:** D-34 held `langchain-anthropic` back only to keep the eval baseline valid until the agents were measured on
 the provider layer (P0.5). With `p05a` recorded, the upgrade can be measured against it, which is the D-34 /
 FINAL_PLAN §12 rule 8 condition.
+
+## D-61 The repository moves to the `harsh-forge` organization as `harsh-forge/atomcrew` (2026-12-20)
+**Decision:** The owner moves the repository from `Harsh28-raj/agentos-core` to a free GitHub organization
+`harsh-forge` (an umbrella for the owner's open-source projects) and renames it `atomcrew`, by GitHub's transfer and
+rename, so history, releases, issues and stars move with it. Every hard-coded link follows: the update feed
+(`tauri.updater.conf.json`), the download site (`site/app.js`, Pages at `harsh-forge.github.io/atomcrew`), the web
+install link, the issue template, README and docs. The extension registry becomes `harsh-forge/<name>-extensions`
+(`config.EXTENSIONS_REGISTRY_URL` reads `brand.NAME`). This reverses the part of D-56 that kept the repository name.
+**Why:** D-56 kept the name so installed apps would not lose their update feed. No installed build can update yet
+(the updater key is not created, P7.1), the registry repository does not exist yet, and GitHub redirects the old
+repository URLs after a transfer, so the move costs nothing now and gets harder after v1.0. Alternatives rejected:
+a second personal account (two logins, a transfer between strangers), a fresh repository (loses history, the v0.1.0
+release and contributor credit).

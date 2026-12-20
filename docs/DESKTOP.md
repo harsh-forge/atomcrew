@@ -185,7 +185,7 @@ and installs after asking. Builds without the owner's public key (dev builds, th
    installed apps can never update again (users reinstall by hand once); a leak lets someone ship "updates".
 3. Paste the whole content of `agentos-updater.key.pub` into `"pubkey"` in `src-tauri/tauri.updater.conf.json`, commit.
    Only builds made after this can update.
-4. The endpoint is `https://github.com/Harsh28-raj/agentos-core/releases/latest/download/latest.json`: GitHub serves it
+4. The endpoint is `https://github.com/harsh-forge/atomcrew/releases/latest/download/latest.json`: GitHub serves it
    without sign-in only for a **public** repository. Change it there if the repo or its name changes (rename plan).
 
 **Owner, every release**
@@ -209,7 +209,7 @@ and installs after asking. Builds without the owner's public key (dev builds, th
      "platforms": {
        "windows-x86_64": {
          "signature": "<content of AtomCrew_0.2.0_x64-setup.exe.sig>",
-         "url": "https://github.com/Harsh28-raj/agentos-core/releases/download/v0.2.0/AtomCrew_0.2.0_x64-setup.exe"
+         "url": "https://github.com/harsh-forge/atomcrew/releases/download/v0.2.0/AtomCrew_0.2.0_x64-setup.exe"
        }
      }
    }

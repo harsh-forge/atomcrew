@@ -1,6 +1,6 @@
 // Lists the current and previous release straight from the GitHub API, so a new release needs no redeploy.
 // release.yml keeps only those two on GitHub; this page shows at most two even if more exist.
-const REPO = "Harsh28-raj/agentos-core";
+const REPO = "harsh-forge/atomcrew";
 const SHOWN_VERSIONS = 2;
 
 // Which installer files belong to which platform. Updater files (.sig, latest.json) are never shown.
