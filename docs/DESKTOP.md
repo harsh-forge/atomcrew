@@ -26,7 +26,7 @@ the app, opens it in headless Chromium at 1440x900, fakes the Tauri shell (`shel
 with **fictional sample data** from one module (`fixtures.ts`; made-up names, mail and files, clock fixed to a
 Tuesday morning). No real backend, keychain, mail or `~\.atomcrew` data is touched. It writes `home`, `chat`,
 `search`, `brief`, `mail`, `watches`, `extensions`, `screen-time`, `settings` and `command-palette` `.png` to
-`site/public/screenshots/` (1440x900 pixels). Options (environment variables): `MEDIA_DIR=E:\AtomCrew-media\screenshots`
+`site/src/assets/screenshots/` (1440x900 pixels; the site serves them as AVIF/WebP). Options (environment variables): `MEDIA_DIR=E:\AtomCrew-media\screenshots`
 also writes full-resolution copies (1440x900 x `SCREENSHOT_DPR`, default 2 = 2880x1800) for videos; keep that folder
 outside the repository. `SITE_DIR` changes the site folder, `SITE_SCALE=device` keeps the full DPR in it too.
 One screen: add `-g chat`. A new panel: add its sample answers to `ROUTES` in `fixtures.ts` (unknown calls are logged).
