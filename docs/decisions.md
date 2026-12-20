@@ -241,8 +241,8 @@ renamed: the checkpoint thread-key prefix `agentos_new:`, the `ai_usage.source` 
 user's email `local@agentos.desktop` and the browser key `agentos_thread_<user>` are data, and changing them would
 orphan saved conversations, usage history or local data, so they stay as fixed internal constants. Implemented:
 `app/core/brand.py` and `frontend/src/brand.ts` (index.html is filled from it at build time); `tests/test_brand.py`
-fails on any new literal name outside an allow-list. The agent prompt ("You are AgentOS") stays literal until the
-`create_agent` evals are done and is renamed with the product.
+fails on any new literal name outside an allow-list. The agent prompt stayed literal until the
+`create_agent` evals were done; since 2026-12-20 it reads `brand.DISPLAY_NAME` ("You are AtomCrew").
 No final logo or brand assets are designed yet.
 **Why:** The rename is certain but the new name isn't; one constant makes it a small, reviewable change instead of a
 hunt through about 20 call sites, without risking stored data.

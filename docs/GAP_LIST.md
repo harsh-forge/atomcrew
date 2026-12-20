@@ -194,7 +194,7 @@ Status: ✅ done · 🟡 partial · ❌ not started · 🔄 in an open PR · �
 | Launch kit: README with install steps + demo GIF | 3.4 | v0.2 | 🟡 | install steps, license and contributing links ✅; demo GIF needs recording; demo video stays in v1.0 |
 | Works without an LLM key (usage, health, search, OTP card, CLI) | 3.6 | v0.1 → | 🟡 | no-key CI test ✅ (`tests/test_no_key.py`): app starts, keyless endpoints work, chat 503; extend per release as keyless segments ship (D-21) |
 | Local embeddings for search without a key or Ollama | 3.6, 6.3 | v0.5 | ❌ | Ollama if present, else a bundled in-process model (D-21) |
-| Product name in one constant (rename-ready: CLI, `~/.<name>/`, keychain, env prefix, UI) | — | v0.2 | ✅ | `app/core/brand.py`, `frontend/src/brand.ts`, `tests/test_brand.py` (D-31); stored ids stay fixed; agent prompt renamed after the evals |
+| Product name in one constant (rename-ready: CLI, `~/.<name>/`, keychain, env prefix, UI) | — | v0.2 | ✅ | `app/core/brand.py`, `frontend/src/brand.ts`, `tests/test_brand.py` (D-31); stored ids stay fixed; agent prompt reads the name too (2026-12-20) |
 | Rename to the final name + public launch (repo public, launch kit, demo video) | — | v1.0 | ❌ | D-31, D-32 |
 | Standalone packages: providers | — | after v1.0 | 🟡 | self-contained, relative imports, enforced by `tests/test_package_boundaries.py` (D-33); own `pyproject` when published |
 | Standalone packages: usage tracker | — | after v1.0 | 🟡 | self-contained: own tables, pricing, settings as arguments; AtomCrew glue in `app/core/usage_sources.py`; enforced by the boundary test (D-33); own `pyproject` when published |

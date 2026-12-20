@@ -49,6 +49,7 @@ locked folder, keychain adoption and delete, old shell folders and sandbox profi
   fails a test.
 - [x] The shell's user-facing strings read `DISPLAY_NAME`.
 - [x] README and CONTRIBUTING describe the v1.0 desktop app.
-- [x] Renamed to AtomCrew (P7.4b, D-56); existing installs keep their data.
+- [x] Renamed to AtomCrew (P7.4b, D-56); existing installs keep their data. The agent prompt reads the name from
+  `brand.DISPLAY_NAME` (2026-12-20).
 - [x] Logo (D-57): one SVG source, every icon made from it by `scripts/brand_icons.py`.
 - [ ] Final eval numbers and demo in the README (P7.4b).

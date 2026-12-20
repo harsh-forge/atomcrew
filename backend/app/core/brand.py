@@ -11,8 +11,8 @@ NOT derived from here on purpose (stored data; changing them would orphan existi
 - the `ai_usage.source` value `agentos` (app/core/usage_sources.py)
 - the desktop local user's email `local@agentos.desktop` (app/core/desktop.py)
 - the browser storage key `agentos_thread_<user>` (frontend DashboardPage.tsx)
-Also still literal because agent code is frozen until the create_agent evals: the "You are AgentOS" system prompt
-(app/ai/prompts.py) and the code interpreter's temp-folder prefix.
+Also still literal: the code interpreter's temp-folder prefix `agentos_code_`. The agents' system prompt reads
+DISPLAY_NAME (app/ai/prompts.py, since 2026-12-20).
 
 Dependency-free on purpose: platform/ and the CLI import it before anything else.
 """

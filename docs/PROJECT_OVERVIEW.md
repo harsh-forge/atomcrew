@@ -129,7 +129,7 @@ Measured results so far: search right-file-in-top-5 **98 %** (keyword-only; targ
 | **P0.2** | Finish the `create_agent` "after" eval. The run gave **36/45** vs baseline 44/45; 8 cases failed because Groq rejected garbled tool calls (an A/B test suggests the migration is not the cause). **Rerun those 8** on fresh quota (after ~15:30 IST 2026-12-08). Then the owner decides whether to keep commit a0a4f4a (report the raw 36/45 plus the rerun, never a cleaned-up number). | Groq daily quota | Claimed: Chat B (`e:\agentos-wt\P0.2`) |
 | **P0.5** | Wire `app/providers` into the agents: `llm.py` → `ResilientChat`, provider order in config, session-only demo key (D-30), plus an eval. Plain-language search and mail triage (`llm.ask_json`) move onto it underneath. | P0.2 | Claimed: agentos-core-33 (`e:\agentos-wt\P0.5`) |
 | **P0.7** | Update the LangChain/LangGraph stack to the latest versions (and `pgvector` with it); the pinned before/after eval must not get worse; must support Python 3.11–3.13. | P0.2, P0.5 | agentos-core-33 (chained) |
-| **P7.4b** | Renamed to AtomCrew (D-56), new logo (D-57). Left: final eval numbers in the README (between the `<!-- eval-numbers -->` markers), demo video, and the agent prompt's name with the P0.7 evals. | Owner: evals, demo | Owner, then any session |
+| **P7.4b** | Renamed to AtomCrew (D-56), new logo (D-57). Left: final eval numbers in the README (between the `<!-- eval-numbers -->` markers), and the demo video. The agent prompt says AtomCrew (2026-12-20). | Owner: evals, demo | Owner, then any session |
 
 ### 5.2 Owner actions (setup/keys; no code needed)
 

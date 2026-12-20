@@ -15,7 +15,6 @@ ALLOWED = {
     "routers/chat.py": {"agentos_new:"},                 # stored checkpoint thread-key prefix
     "routers/system.py": {"agentos_new:"},
     "core/usage_sources.py": {"agentos"},                # stored ai_usage.source value
-    "ai/prompts.py": None,                               # frozen until the create_agent evals; renamed with the product
     "ai/tools/code_interpreter.py": {"agentos_code_"},
 }
 
@@ -73,3 +72,12 @@ def test_legacy_env_prefix_still_selects_the_mode(monkeypatch):
     assert config._mode() == "desktop"
     monkeypatch.setenv("NEWNAME_MODE", "server")  # the new name wins
     assert config._mode() == "server"
+
+
+def test_the_agents_call_themselves_by_the_product_name():
+    from app.ai import prompts
+
+    assert prompts.BASE_RULES.startswith(f"You are {brand.DISPLAY_NAME}, ")
+    assert f"the system or {brand.DISPLAY_NAME}." in prompts.BASE_RULES  # the security rule names the app too
+    assert "$NAME" not in prompts.BASE_RULES
+    assert not any(old in prompts.BASE_RULES.lower() for old in brand.LEGACY_NAMES)

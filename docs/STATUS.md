@@ -35,8 +35,8 @@ never two on the same worktree. **Tests: run only the changed / related test fil
 0. **START HERE: every step that needs no owner input is done.** The product is now **AtomCrew** (P7.4b rename,
    2026-12-19, D-56: CLI `atomcrew`, sidecar `atomcrewd`, `~/.atomcrew`, `ATOMCREW_*` with `AGENTOS_*` still read; an
    AgentOS install is adopted on first start), with a new logo (D-57: `packages/shared/src/logo.svg`, icons from
-   `python scripts/brand_icons.py`). Left of P7.4b: final eval numbers, demo (owner); the agent
-   prompt still says "You are AgentOS" (`app/ai/prompts.py`: rename it now that P0.7 is in, with a pinned eval run).
+   `python scripts/brand_icons.py`). The agent prompt says "You are AtomCrew" since 2026-12-20 (`app/ai/prompts.py`
+   reads `brand.DISPLAY_NAME`; its eval run waits for Groq quota). Left of P7.4b: final eval numbers, demo (owner).
    **P0.5 and P0.7 landed 2026-12-20** (finished 2026-12-08 on `step/P0.5` / `step/P0.7`, never pushed; cherry-picked
    onto this branch, their decisions renumbered D-58 provider layer, D-59 session key, D-60 LangChain refresh):
    eval raw baseline 44/45 → P0.2 `after` 36/45 → `p05a` 43/45 → `p07` 37/45 (Groq free-tier 429s; 4 cases not yet
@@ -104,7 +104,7 @@ never two on the same worktree. **Tests: run only the changed / related test fil
    **P3.2 is done**: release signing + `ext-keygen` / `ext-sign`. **Owner action:** create the real publisher key
    (`atomcrew ext-keygen`, keep it offline) and add its public key to `app/extensions/trusted_keys.json`.
 2. **Next steps, in order** (each in its own worktree, claim first):
-   - **P7.4b** rest: rename the agent prompt; the final eval numbers in the README (owner picks which runs:
+   - **P7.4b** rest: the final eval numbers in the README, which also cover the renamed prompt (owner picks which runs:
      a `p07-fix` rerun of the 8 on fresh quota first); demo (owner).
 3. **Owner decisions pending** (see "Needs owner review" below): Groq quota for a final pinned eval; the P0.5 `calc-percent` call; licenses (PyInstaller,
    pywin32, NSIS, the `lxml` refusal); D-45 (only built-in extensions may skip approval for read-only tools; cost per
@@ -139,8 +139,8 @@ never two on the same worktree. **Tests: run only the changed / related test fil
 
 ## Ready to start now (deps met)
 
-Rename the agent prompt ("You are AgentOS" in `app/ai/prompts.py`) to AtomCrew; its eval run waits for Groq quota.
-The rest of P7.4b needs the final eval run and the demo video (owner).
+Nothing that needs no owner: the rest of P7.4b needs the final eval run (it covers the prompt renamed to AtomCrew on
+2026-12-20) and the demo video (owner).
 
 ## Blocked
 
