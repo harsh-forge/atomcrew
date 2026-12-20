@@ -144,22 +144,23 @@ committed. Numbers (one-dir vs one-file): [specs/SPEC-P1.4](specs/SPEC-P1.4-side
 ### Idle memory
 
 The budget is 200 MB for the whole sidecar tree when idle (FINAL_PLAN §11), counted as Windows private memory. A new
-install is not idle at first: with an empty index the sidecar registers every fixed drive and scans their file names
-in the background (`app/core/file_search.py`), and Windows keeps the memory that scan used for the rest of that run.
-So the smoke test seeds its throwaway home with a scanned index of one small folder (`seed_file_index`) and measures
+install is not idle at first: with an empty index the sidecar registers every fixed drive and scans their file names.
+That first scan runs in a short-lived child process, `atomcrewd search-scan <search.db>` (P4.5c,
+`app/core/search_scan_process.py`), because Windows keeps a scan's memory committed to the process that ran it: done
+inside the sidecar, it left it at ~270 MB until the next restart. So the smoke test seeds its throwaway home with a scanned index of one small folder (`seed_file_index`) and measures
 what every later start looks like. Measured 2026-12-20 on Windows 11, the build of 2026-12-19, a quiet machine:
 
 | State | Private memory |
 |---|---|
 | Smoke test (seeded small index), 3 runs | 183–190 MB |
 | Later start with the real index (1.93 M files) | 194–196 MB |
-| First start, during the first scan (1.93 M files, ~4.5 min, 1–2 cores) | 326–345 MB |
-| First start, idle after that scan, until the next restart | ~270 MB |
+| First start, during the first scan: sidecar + scan child (1.92 M files, ~4.5 min) | 193 + 189 = ~382 MB |
+| First start, idle after that scan (the child has exited) | 196 MB |
+| Before P4.5c: the scan inside the sidecar, during / idle after it until a restart | 326–345 / ~270 MB |
 | Build of 2026-12-06, before the all-drive index (P4.5) | 180 MB |
 
-The everyday number is only ~5 MB under the budget, and a new install stays at ~270 MB until it restarts. Ways to
-win room back: run the first scan in a short-lived child process, so its memory goes back to the OS; trim what loads at
-start. `meteorjson` (LangChain's patched fork of `orjson`, pulled in by `langsmith` and `langgraph-sdk` since
+The everyday number is only ~5 MB under the budget: trimming what loads at start would win room back. The peak while
+a new install scans is ~40 MB higher than with the in-process scan (two interpreters), for ~4.5 min once. `meteorjson` (LangChain's patched fork of `orjson`, pulled in by `langsmith` and `langgraph-sdk` since
 2026-12-10) costs under 2 MB; its maintenance ends 2027-05-31.
 
 | Path | Responsibility |

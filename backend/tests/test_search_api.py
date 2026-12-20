@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.core import config, desktop
 from app.core.file_search import open_file_search
+from app.core.search_scan_process import scan_in_process
 from app.extensions.core_runtime import CONTEXT_ENV, CoreRuntime
 from app.extensions.envs import EnvManager
 from app.extensions.loader import ExtensionRoot, ManifestCache, discover
@@ -151,7 +152,9 @@ def test_file_search_opens_without_waiting_for_a_slow_watcher_start(tmp_path, mo
 
     async def scenario():
         async with asyncio.timeout(2):
-            async with open_file_search(TmpPlatform(tmp_path), list_roots=lambda: [str(drive)]) as search:
+            # in-process scan: this is about the watcher, and a child process's start-up would eat the time limit
+            async with open_file_search(TmpPlatform(tmp_path), list_roots=lambda: [str(drive)],
+                                        first_scanner=scan_in_process) as search:
                 await search.first_scan
                 assert await search.search("invoice")  # searchable while the watcher is still starting
                 release.set()

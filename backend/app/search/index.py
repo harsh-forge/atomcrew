@@ -203,6 +203,12 @@ class FileIndex:
     def _exclusive(self) -> _Exclusive:
         return _Exclusive(self._scan_lock)
 
+    def exclusive(self) -> _Exclusive:
+        """Holds the scan lock without scanning, while another process scans this file: writes through this index
+        (the live watcher's `apply`, a rescan) raise ScanBusy until it is released. Raises ScanBusy itself if a scan,
+        rebuild or root removal is already running here."""
+        return self._exclusive()
+
     def scan(self, roots: Iterable[int | str] | None = None, *,
              progress: Callable[[Progress], None] | None = None, cancel: threading.Event | None = None,
              progress_interval: float = 0.5) -> ScanReport:

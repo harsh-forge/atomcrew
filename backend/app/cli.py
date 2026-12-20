@@ -9,6 +9,7 @@
     atomcrew doctor [--json]                # diagnostics, works without the daemon (SPEC-P7.3)
     atomcrew wipe [--yes] [--dry-run]       # delete all local data + keychain entries (SPEC-P7.2)
     atomcrew ext-run <module>               # internal: a core-runtime built-in extension's server (D-46)
+    atomcrew search-scan <search.db>        # internal: the first filename scan, in its own process (P4.5c)
 
 Later releases add `atomcrew init` here.
 """
@@ -205,6 +206,14 @@ def _code_run(args: argparse.Namespace) -> int:
     return 0
 
 
+def _search_scan(args: argparse.Namespace) -> int:
+    """Scans the filename index in this short-lived process, so the memory goes back to the OS when it exits (P4.5c).
+    The sidecar starts it and closes stdin to stop it."""
+    from app.core.search_scan_process import run_child
+
+    return run_child(args.db)
+
+
 def _ext_keygen(args: argparse.Namespace) -> int:
     """Creates a publisher key pair (SPEC-P3.2). The private key stays with the publisher, never in the repo."""
     from app.extensions.signing import generate_keypair, write_private_key
@@ -284,6 +293,9 @@ def build_parser() -> argparse.ArgumentParser:
     code_run = sub.add_parser("code-run", help="internal: run one approved script inside the code sandbox")
     code_run.add_argument("script", help="the script file")
     code_run.set_defaults(func=_code_run)
+    search_scan = sub.add_parser("search-scan", help="internal: run the first filename scan of the search index")
+    search_scan.add_argument("db", help="the search.db file")
+    search_scan.set_defaults(func=_search_scan)
 
     keygen = sub.add_parser("ext-keygen", help="publishers: create an extension signing key pair")
     keygen.add_argument("private_key", help="file to create for the private key (never overwritten)")

@@ -16,7 +16,9 @@ agent the same two searches as read-only tools.
 ## Backend
 - `app/core/file_search.py`: `open_file_search(platform)` opens `FileIndex(<data>/search.db)`, registers every fixed
   drive (`discover_roots()`) when no root is registered yet, starts the `IndexWatcher` (live updates) and, when the
-  index is empty, an initial scan in a background thread (cancelled on shutdown); `FileSearch.job()` is the P4.1b
+  index is empty, an initial scan (cancelled on shutdown). Since P4.5c (2026-12-20) that scan runs in a child process,
+  `atomcrew search-scan <search.db>` (`app/core/search_scan_process.py`), while the core holds its index's scan lock,
+  so the memory it needs goes back to the OS when it exits (docs/DESKTOP.md "Idle memory"); `FileSearch.job()` is the P4.1b
   `RescanJob` (6 h, full weekly, marker `search-full-scan.txt`); `search(query, limit, ext)`; `status()`.
   Desktop + scheduler only (like content search; off on servers: it would index the server's disks).
 - `app/core/search_paths.py`: `SEARCH_DB`, `CONTENT_DB` names and `search_db_path()` / `content_db_path()`, shared by

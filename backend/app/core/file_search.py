@@ -1,5 +1,5 @@
 """AtomCrew wiring for filename search (SPEC-P4.5): `search.db` over every fixed drive, the live watcher, the first
-scan and the P4.1b rescan job.
+scan (in a child process, P4.5c: app/core/search_scan_process.py) and the P4.1b rescan job.
 
 Desktop + scheduler only: on a server it would index the server's own disks.
 """
@@ -17,6 +17,7 @@ import anyio
 
 from app.collectors import ScheduledJob
 from app.core.search_paths import search_db_path
+from app.core.search_scan_process import ChildScan, ScanSummary
 from app.platform import Platform, current
 from app.search import FileIndex, SearchFilters, SearchResult, discover_roots
 from app.search.jobs import RESCAN_INTERVAL_S, RESCAN_JITTER_S, RESCAN_JOB_NAME, FullScanMarker, RescanJob
@@ -26,11 +27,14 @@ logger = logging.getLogger(__name__)
 
 MARKER_FILE = "search-full-scan.txt"
 
+FirstScanner = Callable[[FileIndex, threading.Event], ScanSummary]  # blocking; stops soon after the event is set
+
 
 @dataclass(slots=True)
 class FileSearch:
     index: FileIndex
     marker: FullScanMarker
+    first_scanner: FirstScanner
     first_scan: asyncio.Task[None] | None = None
     _cancel: threading.Event = field(default_factory=threading.Event)
 
@@ -56,9 +60,9 @@ class FileSearch:
 
     async def _scan(self) -> None:
         try:
-            report = await anyio.to_thread.run_sync(lambda: self.index.scan(cancel=self._cancel))
-            logger.info("filename index: first scan saw %d files in %.0f s (%d errors)", report.files_seen,
-                        report.elapsed, report.errors)
+            summary = await anyio.to_thread.run_sync(self.first_scanner, self.index, self._cancel)
+            logger.info("filename index: first scan saw %d files in %.0f s (%d errors)", summary.files_seen,
+                        summary.elapsed, summary.errors)
         except Exception:  # noqa: BLE001 - the rescan job retries later; the app keeps running
             logger.exception("filename index: first scan failed")
 
@@ -72,12 +76,13 @@ class FileSearch:
 @contextlib.asynccontextmanager
 async def open_file_search(platform: Platform | None = None, *,
                            list_roots: Callable[[], Iterable[str]] | None = None,
-                           watch: bool = True) -> AsyncIterator[FileSearch]:
-    """Opens the index, registers the fixed drives once, starts the watcher and (if empty) the first scan."""
+                           watch: bool = True, first_scanner: FirstScanner | None = None) -> AsyncIterator[FileSearch]:
+    """Opens the index, registers the fixed drives once, starts the watcher and (if empty) the first scan, by default
+    in a child process (`ChildScan`)."""
     platform = platform or current()
     db_path = await anyio.to_thread.run_sync(search_db_path, platform)
     index = await anyio.to_thread.run_sync(FileIndex, db_path)
-    search = FileSearch(index, FullScanMarker(db_path.parent / MARKER_FILE))
+    search = FileSearch(index, FullScanMarker(db_path.parent / MARKER_FILE), first_scanner or ChildScan(db_path))
     watcher = IndexWatcher(index) if watch else None
     watcher_start: asyncio.Task[None] | None = None
     try:

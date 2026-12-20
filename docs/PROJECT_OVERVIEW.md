@@ -115,7 +115,7 @@ pnpm workspace · Ollama (`nomic-embed-text`) for local embeddings · default LL
 | **7. Release v1.0** | Auto-update, `wipe`, uninstaller wipe option, `doctor`, launch prep (P7.4a), rename to AtomCrew + logo (P7.4b) | ✅ · **eval numbers, demo left** |
 
 Measured results so far: search right-file-in-top-5 **98 %** (keyword-only; target ≥ 80 %), mail classification
-**97.5 %**, idle daemon RAM **183–196 MB** (budget < 200 MB; ~270 MB on a new install until its first restart, docs/DESKTOP.md), installer **65.5 MiB**, filename query p95 **~45 ms** on
+**97.5 %**, idle daemon RAM **183–196 MB** (budget < 200 MB; also after a new install's first scan, which runs in a child process: docs/DESKTOP.md), installer **65.5 MiB**, filename query p95 **~45 ms** on
 1M rows, agent eval baseline **44/45**.
 
 ---
