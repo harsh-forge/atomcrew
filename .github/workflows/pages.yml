@@ -1,11 +1,11 @@
-# The download site (site/) on GitHub Pages. It is plain static files; the versions it lists come live from the
-# GitHub Releases API, so a new release needs no redeploy (release.yml).
+# The website (site/: Astro landing page + Starlight docs) on GitHub Pages. The versions it lists come live from the
+# GitHub Releases API in the browser, so a new release needs no redeploy (release.yml).
 name: Pages
 
 on:
   push:
     branches: [build/desktop-v1, main]
-    paths: ["site/**", ".github/workflows/pages.yml"]
+    paths: ["site/**", "packages/shared/**", "pnpm-lock.yaml", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -25,9 +25,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4  # version from package.json "packageManager"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: pnpm
+      # Only the site and the workspace packages it uses (shared: brand name, logo)
+      - run: pnpm install --frozen-lockfile --filter "site..."
+      - run: pnpm --filter site build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: site/dist
       - id: deployment
         uses: actions/deploy-pages@v4

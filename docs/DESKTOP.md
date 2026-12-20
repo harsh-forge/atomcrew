@@ -247,8 +247,9 @@ With the repository secrets `TAURI_SIGNING_PRIVATE_KEY` and `TAURI_SIGNING_PRIVA
 the signed updater files and `latest.json`. macOS and Windows builds are not code-signed, so first launch warns.
 The shell finds the bundled sidecar next to its exe, in `Contents/Resources` (macOS) or `../lib/AtomCrew` (Linux).
 
-**Download site**: `site/` (static, same look as the app) deploys to GitHub Pages via `.github/workflows/pages.yml`
-on a push that changes it. It reads the newest two releases live from the GitHub API, so releases need no redeploy.
+**Website**: `site/` (Astro landing page + Starlight user docs, same look as the app) deploys to GitHub Pages via
+`.github/workflows/pages.yml` on a push that changes it. It reads the newest two releases live from the GitHub API, so
+releases need no redeploy ([RELEASING.md](RELEASING.md) "The website").
 
 ## Conventions
 - Look: dark-only identity (D-42). Tokens only; HUD accents (`hud-label`, `HudFrame`, 1 px cyan lines) sparingly; one animated hero per view; Motion for transitions (transform/opacity, 120–250 ms), `MotionConfig reducedMotion="user"`.

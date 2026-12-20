@@ -1,0 +1,122 @@
+---
+/** Site footer: product line, docs and project links, licence. */
+import Logo from './Logo.astro'
+import { ISSUES_URL, RELEASES_URL, REPO_URL, repoFile, TAGLINE } from '../config'
+import { withBase } from '../lib/paths'
+
+const groups = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', href: withBase('/#features') },
+      { label: 'Download', href: withBase('/#download') },
+      { label: 'Releases', href: RELEASES_URL },
+    ],
+  },
+  {
+    title: 'Docs',
+    links: [
+      { label: 'Install', href: withBase('/docs/getting-started/install/') },
+      { label: 'Privacy and security', href: withBase('/docs/privacy-and-security/') },
+      { label: 'Troubleshooting', href: withBase('/docs/troubleshooting/') },
+    ],
+  },
+  {
+    title: 'Project',
+    links: [
+      { label: 'Source on GitHub', href: REPO_URL },
+      { label: 'Report a bug', href: ISSUES_URL },
+      { label: 'Contributing', href: repoFile('CONTRIBUTING.md') },
+    ],
+  },
+]
+const year = new Date().getFullYear()
+---
+
+<footer class="footer">
+  <div class="container grid">
+    <div class="brand">
+      <Logo size={24} />
+      <p>{TAGLINE}.</p>
+    </div>
+    {
+      groups.map((group) => (
+        <nav aria-label={group.title}>
+          <p class="hud-label">{group.title}</p>
+          <ul>
+            {group.links.map((link) => (
+              <li>
+                <a href={link.href}>{link.label}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))
+    }
+  </div>
+  <div class="container legal">
+    <p>
+      Released under the <a href={repoFile('LICENSE')}>MIT License</a>. AI answers can be wrong: check what matters.
+    </p>
+    <p class="hud-label">Built in the open · {year}</p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    margin-top: clamp(3rem, 8vw, 6rem);
+    border-top: 1px solid var(--line);
+    background: linear-gradient(rgb(5 7 13 / 0), rgb(10 16 32 / 0.6));
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: 2.5rem;
+    padding-block: 3.5rem 2.5rem;
+  }
+  .brand p {
+    margin-top: 0.9rem;
+    max-width: 18rem;
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+  }
+  .hud-label {
+    color: var(--fg-subtle);
+  }
+  ul {
+    display: grid;
+    gap: 0.55rem;
+    margin: 1rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  ul a {
+    color: var(--fg-muted);
+    text-decoration: none;
+    font-size: 0.9375rem;
+  }
+  ul a:hover {
+    color: var(--fg);
+  }
+  .legal {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.5rem 2.5rem;
+    border-top: 1px solid var(--line);
+    color: var(--fg-subtle);
+    font-size: 0.875rem;
+  }
+  .legal a {
+    color: var(--fg-muted);
+  }
+  @media (max-width: 48rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .brand {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

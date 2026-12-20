@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Hero from '../components/Hero.astro'
+import FeatureSection from '../components/FeatureSection.astro'
+import ScreenshotShowcase from '../components/ScreenshotShowcase.astro'
+import PrivacySection from '../components/PrivacySection.astro'
+import DownloadSection from '../components/DownloadSection.astro'
+import FAQ from '../components/FAQ.astro'
+import { SCREENSHOTS } from '../data/screenshots'
+
+// The hero already shows Home, so the tour starts with Chat.
+const tour = SCREENSHOTS.filter((shot) => shot.id !== 'home')
+---
+
+<BaseLayout>
+  <Hero />
+  <FeatureSection />
+  <ScreenshotShowcase shots={tour} />
+  <PrivacySection />
+  <DownloadSection />
+  <FAQ />
+</BaseLayout>

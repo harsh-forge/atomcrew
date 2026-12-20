@@ -1,0 +1,6 @@
+/* The desktop app's three families (apps/desktop uses the same @fontsource-variable packages): Manrope for text,
+   Space Grotesk for headings, JetBrains Mono for labels and code. Self-hosted; each file loads only for the glyphs
+   a page uses (unicode-range). */
+@import '@fontsource-variable/manrope';
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/jetbrains-mono';

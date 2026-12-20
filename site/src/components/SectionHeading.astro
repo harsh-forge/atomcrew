@@ -1,0 +1,38 @@
+---
+/** Label, title and an optional lead paragraph: the heading every landing section starts with. */
+interface Props {
+  label: string
+  title: string
+  id: string
+  align?: 'start' | 'center'
+}
+
+const { label, title, id, align = 'start' } = Astro.props
+---
+
+<header class:list={['heading', `heading--${align}`]}>
+  <p class="hud-label">{label}</p>
+  <h2 id={id}>{title}</h2>
+  {Astro.slots.has('default') && <p class="lead"><slot /></p>}
+</header>
+
+<style>
+  .heading {
+    display: grid;
+    gap: 1rem;
+    max-width: 44rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .heading--center {
+    margin-inline: auto;
+    text-align: center;
+    justify-items: center;
+  }
+  h2 {
+    font-size: clamp(2rem, 4.2vw, 3.25rem);
+  }
+  .lead {
+    color: var(--fg-muted);
+    font-size: 1.125rem;
+  }
+</style>

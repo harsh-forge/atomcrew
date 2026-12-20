@@ -2,6 +2,7 @@ packages:
   - apps/*
   - packages/*
   - frontend
+  - site
 minimumReleaseAgeExclude:
   - globals@17.15.0
   - '@tauri-apps/plugin-dialog@2.9.0'

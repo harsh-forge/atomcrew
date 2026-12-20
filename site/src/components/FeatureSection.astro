@@ -1,0 +1,168 @@
+---
+/** The main features as alternating text + screenshot rows, then the smaller extras as a text list. */
+import SectionHeading from './SectionHeading.astro'
+import Screenshot from './Screenshot.astro'
+import { EXTRAS, FEATURES, type Extra, type Feature } from '../data/features'
+import { screenshot } from '../data/screenshots'
+import { withBase } from '../lib/paths'
+
+interface Props {
+  features?: readonly Feature[]
+  extras?: readonly Extra[]
+}
+
+const { features = FEATURES, extras = EXTRAS } = Astro.props
+---
+
+<section class="section" id="features" aria-labelledby="features-title">
+  <div class="container">
+    <SectionHeading id="features-title" label="What it does" title="One assistant for the things you do every day">
+      Chat, files, mail and your computer, in one app that runs on your machine. It works without an AI key for
+      search, health, screen time and usage; chat and mail triage use your own key.
+    </SectionHeading>
+
+    <div class="rows">
+      {
+        features.map((feature, index) => (
+          <article class:list={['row', 'reveal', { flip: index % 2 === 1 }]} aria-labelledby={`feature-${feature.id}`}>
+            <div class="text">
+              <p class="hud-label">{feature.label}</p>
+              <h3 id={`feature-${feature.id}`}>{feature.title}</h3>
+              <p class="body">{feature.body}</p>
+              <ul>
+                {feature.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+              <a class="more" href={withBase(`/docs/${feature.docs}`)}>
+                How it works<span class="sr-only">: {feature.title}</span>
+              </a>
+            </div>
+            <div class="media">
+              <Screenshot shot={screenshot(feature.screenshot)} sizes="(min-width: 64rem) 44rem, 100vw" />
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="extras reveal">
+      <p class="hud-label">Also in the box</p>
+      <dl>
+        {
+          extras.map((extra) => (
+            <div>
+              <dt>{extra.title}</dt>
+              <dd>{extra.body}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .rows {
+    display: grid;
+    gap: clamp(4rem, 9vw, 7.5rem);
+  }
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 4.5rem);
+    align-items: center;
+  }
+  .row.flip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .row.flip .text {
+    order: 2;
+  }
+  .text {
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+  }
+  h3 {
+    font-size: clamp(1.6rem, 2.8vw, 2.25rem);
+  }
+  .body {
+    color: var(--fg-muted);
+  }
+  ul {
+    display: grid;
+    gap: 0.6rem;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    padding-left: 1.25rem;
+    color: #c3cfe2;
+    font-size: 0.975rem;
+  }
+  li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 6px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--accent);
+    box-shadow: 0 0 8px rgb(34 211 238 / 0.7);
+  }
+  .more {
+    justify-self: start;
+    margin-top: 0.25rem;
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  .more::after {
+    content: ' \2192';
+  }
+  .more:hover {
+    text-decoration: underline;
+  }
+  .extras {
+    margin-top: clamp(5rem, 10vw, 8rem);
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+    margin: 1.5rem 0 0;
+  }
+  dt {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+  }
+  dd {
+    margin: 0.4rem 0 0;
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 60rem) {
+    .row,
+    .row.flip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .row.flip .text {
+      order: 0;
+    }
+    dl {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 30rem) {
+    dl {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,142 @@
+---
+/** A tabbed tour of the app's screens (WAI-ARIA tabs: arrow keys, Home / End). Hidden panels load their image only
+ *  when first shown (lazy). */
+import SectionHeading from './SectionHeading.astro'
+import Screenshot from './Screenshot.astro'
+import { SCREENSHOTS, type Screenshot as Shot } from '../data/screenshots'
+
+interface Props {
+  shots?: readonly Shot[]
+}
+
+const { shots = SCREENSHOTS } = Astro.props
+---
+
+<section class="section tour" id="tour" aria-labelledby="tour-title">
+  <div class="container">
+    <SectionHeading id="tour-title" label="A look inside" title="Every screen, one calm place" align="center">
+      Dark glass, one accent colour, no clutter. The same look in the main window, the orb and the shortcut wheel.
+    </SectionHeading>
+    <div class="tabs" data-tabs>
+      <div class="tablist" role="tablist" aria-label="App screens">
+        {
+          shots.map((shot, index) => (
+            <button
+              type="button"
+              role="tab"
+              id={`tab-${shot.id}`}
+              aria-controls={`panel-${shot.id}`}
+              aria-selected={index === 0 ? 'true' : 'false'}
+              tabindex={index === 0 ? 0 : -1}
+            >
+              {shot.label}
+            </button>
+          ))
+        }
+      </div>
+      {
+        shots.map((shot, index) => (
+          <div
+            class="panel"
+            role="tabpanel"
+            id={`panel-${shot.id}`}
+            aria-labelledby={`tab-${shot.id}`}
+            hidden={index !== 0}
+          >
+            <Screenshot shot={shot} showCaption />
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<script>
+  function selectTab(tabs: HTMLElement[], next: HTMLElement, focus: boolean): void {
+    for (const tab of tabs) {
+      const selected = tab === next
+      tab.setAttribute('aria-selected', String(selected))
+      tab.tabIndex = selected ? 0 : -1
+      const panel = document.getElementById(tab.getAttribute('aria-controls') ?? '')
+      if (panel) panel.hidden = !selected
+    }
+    if (focus) next.focus()
+    next.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-tabs]')) {
+    const tabs = [...root.querySelectorAll<HTMLElement>('[role="tab"]')]
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => selectTab(tabs, tab, false))
+      tab.addEventListener('keydown', (event) => {
+        const last = tabs.length - 1
+        const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: last }[event.key]
+        if (target === undefined) return
+        event.preventDefault()
+        selectTab(tabs, tabs[(target + tabs.length) % tabs.length]!, true)
+      })
+    })
+  }
+</script>
+
+<style>
+  .tablist {
+    display: flex;
+    gap: 0.25rem;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 2rem;
+    padding: 0.3rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgb(10 16 32 / 0.7);
+  }
+  .tablist::-webkit-scrollbar {
+    display: none;
+  }
+  [role='tab'] {
+    flex: none;
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--fg-muted);
+    font: 550 0.875rem/1 var(--font-body);
+    cursor: pointer;
+    transition:
+      color var(--duration) var(--ease-out),
+      background-color var(--duration) var(--ease-out);
+  }
+  [role='tab']:hover {
+    color: var(--fg);
+  }
+  [role='tab'][aria-selected='true'] {
+    background: linear-gradient(100deg, rgb(35 206 255 / 0.22), rgb(143 76 255 / 0.22));
+    color: var(--fg);
+    box-shadow: inset 0 0 0 1px rgb(75 220 255 / 0.45);
+  }
+  [role='tab']:focus-visible {
+    outline-offset: -2px;
+  }
+  .panel {
+    max-width: 64rem;
+    margin-inline: auto;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .panel:not([hidden]) {
+      animation: fade 320ms var(--ease-out);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: scale(0.99);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

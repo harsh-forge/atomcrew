@@ -1,0 +1,77 @@
+---
+/** Local first: what stays on the PC, where keys live, and approvals before any side effect. */
+import SectionHeading from './SectionHeading.astro'
+import { PRIVACY_POINTS, type PrivacyPoint } from '../data/privacy'
+import { withBase } from '../lib/paths'
+
+interface Props {
+  points?: readonly PrivacyPoint[]
+}
+
+const { points = PRIVACY_POINTS } = Astro.props
+---
+
+<section class="section privacy" id="privacy" aria-labelledby="privacy-title">
+  <div class="container">
+    <SectionHeading id="privacy-title" label="Private by design" title="Local first, not local mostly">
+      Data leaves your computer only when you use a feature that needs a service, and only to that service, with
+      your own key or sign-in.
+    </SectionHeading>
+    <div class="panel glass reveal">
+      {
+        points.map((point) => (
+          <div class="point">
+            <p class="hud-label">{point.label}</p>
+            <h3>{point.title}</h3>
+            <p>{point.body}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="after">
+      <a href={withBase('/docs/privacy-and-security/')}>What leaves your computer, and when</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .panel {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .point {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+    padding: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  .point + .point {
+    border-left: 1px solid var(--line);
+  }
+  h3 {
+    font-size: 1.375rem;
+  }
+  .point > p:last-child {
+    color: var(--fg-muted);
+    font-size: 0.975rem;
+  }
+  .after {
+    margin-top: 1.5rem;
+    font-weight: 600;
+  }
+  .after a {
+    text-decoration: none;
+  }
+  .after a::after {
+    content: ' \2192';
+  }
+  @media (max-width: 56rem) {
+    .panel {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .point + .point {
+      border-left: 0;
+      border-top: 1px solid var(--line);
+    }
+  }
+</style>

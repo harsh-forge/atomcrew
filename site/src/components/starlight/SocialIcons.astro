@@ -1,0 +1,35 @@
+---
+/** Starlight's header links, plus the landing page's Features and Download, so the docs and the site share one nav. */
+import Default from '@astrojs/starlight/components/SocialIcons.astro'
+import { NAV_LINKS } from '../../data/nav'
+import { withBase } from '../../lib/paths'
+
+const links = NAV_LINKS.filter((link) => link.inDocsHeader)
+---
+
+<nav class="site-links" aria-label="Site">
+  {links.map((link) => <a href={withBase(link.href)}>{link.label}</a>)}
+</nav>
+<Default />
+
+<style>
+  .site-links {
+    display: none;
+    gap: 1.25rem;
+    margin-inline-end: 0.75rem;
+  }
+  .site-links a {
+    color: var(--fg-muted);
+    text-decoration: none;
+    font-size: var(--sl-text-sm);
+    font-weight: 500;
+  }
+  .site-links a:hover {
+    color: var(--fg);
+  }
+  @media (min-width: 72rem) {
+    .site-links {
+      display: flex;
+    }
+  }
+</style>

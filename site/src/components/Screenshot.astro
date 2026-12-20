@@ -1,0 +1,85 @@
+---
+/** One app screenshot in a glass frame, served as AVIF at several widths with a WebP fallback. A screenshot whose
+ *  file is not there yet renders the frame with its label instead. */
+import { Picture } from 'astro:assets'
+import { SCREENSHOT_SIZE, type Screenshot } from '../data/screenshots'
+
+interface Props {
+  shot: Screenshot
+  /** Above the fold: load now instead of lazily. */
+  priority?: boolean
+  showCaption?: boolean
+  sizes?: string
+}
+
+const WIDTHS = [480, 768, 1080, 1440]
+const { shot, priority = false, showCaption = false, sizes = '(min-width: 74rem) 72rem, 100vw' } = Astro.props
+---
+
+<figure class="shot">
+  <div class="frame glass">
+    {
+      shot.image ? (
+        <Picture
+          src={shot.image}
+          alt={shot.alt}
+          formats={['avif']}
+          fallbackFormat="webp"
+          widths={WIDTHS}
+          sizes={sizes}
+          width={SCREENSHOT_SIZE.width}
+          height={SCREENSHOT_SIZE.height}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchpriority={priority ? 'high' : 'auto'}
+          decoding="async"
+        />
+      ) : (
+        <div class="placeholder" role="img" aria-label={shot.alt}>
+          <span class="hud-label">{shot.label}</span>
+        </div>
+      )
+    }
+  </div>
+  {showCaption && <figcaption>{shot.caption}</figcaption>}
+</figure>
+
+<style>
+  .shot {
+    margin: 0;
+  }
+  .frame {
+    padding: 6px;
+    border-radius: var(--radius-lg);
+  }
+  .frame :global(picture),
+  .frame :global(img),
+  .placeholder {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1440 / 900;
+    border-radius: calc(var(--radius-lg) - 6px);
+  }
+  .frame :global(img) {
+    position: relative;
+    object-fit: cover;
+    background: var(--surface);
+  }
+  .placeholder {
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(ellipse at 30% 20%, rgb(34 211 238 / 0.1), transparent 60%),
+      radial-gradient(ellipse at 80% 90%, rgb(139 92 246 / 0.12), transparent 60%),
+      var(--surface);
+  }
+  .placeholder .hud-label {
+    color: var(--fg-subtle);
+  }
+  figcaption {
+    margin-top: 1rem;
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+    text-align: center;
+  }
+</style>

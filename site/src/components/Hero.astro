@@ -1,0 +1,120 @@
+---
+/** Headline, one-line pitch, Download + Read the docs, and the Home screenshot. The download script points the
+ *  primary button at the visitor's installer once the release is known (DownloadSection). */
+import LinkButton from './LinkButton.astro'
+import Screenshot from './Screenshot.astro'
+import { PRODUCT } from '../config'
+import { screenshot } from '../data/screenshots'
+import { withBase } from '../lib/paths'
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="container">
+    <div class="copy">
+      <p class="hud-label rise">Local first · Open source · MIT</p>
+      <h1 id="hero-title" class="rise">AI agents on your desktop that <span class="accent">ask before they act.</span></h1>
+      <p class="pitch rise">
+        {PRODUCT} chats, searches every drive, sorts your mail and watches for replies. Your data stays on your
+        computer, and anything that sends, writes or runs code waits for your yes.
+      </p>
+      <div class="actions rise">
+        <LinkButton id="hero-download" href={withBase('/#download')} size="lg">Download</LinkButton>
+        <LinkButton href={withBase('/docs/')} variant="ghost" size="lg">Read the docs</LinkButton>
+      </div>
+      <p id="hero-download-note" class="note rise">Windows, macOS and Linux. Free.</p>
+    </div>
+    <div class="visual rise">
+      <div class="glow" aria-hidden="true"></div>
+      <Screenshot shot={screenshot('home')} priority />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-top: clamp(3.5rem, 9vw, 7rem);
+    padding-bottom: clamp(3rem, 6vw, 5rem);
+    overflow: clip;
+  }
+  .copy {
+    display: grid;
+    justify-items: center;
+    gap: 1.5rem;
+    max-width: 52rem;
+    margin-inline: auto;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(2.6rem, 6.6vw, 5.25rem);
+    font-weight: 650;
+    line-height: 1.02;
+    letter-spacing: -0.04em;
+  }
+  .accent {
+    background: linear-gradient(100deg, #a5f3fc 0%, var(--accent) 45%, #a78bfa 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .pitch {
+    max-width: 40rem;
+    color: var(--fg-muted);
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.875rem;
+    margin-top: 0.5rem;
+  }
+  .note {
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: var(--fg-subtle);
+  }
+  .visual {
+    position: relative;
+    margin-top: clamp(3rem, 7vw, 5rem);
+  }
+  .glow {
+    position: absolute;
+    inset: 8% 6% -6%;
+    background:
+      radial-gradient(ellipse at 30% 40%, rgb(34 211 238 / 0.28), transparent 60%),
+      radial-gradient(ellipse at 75% 60%, rgb(139 92 246 / 0.28), transparent 60%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise 700ms var(--ease-out) both;
+    }
+    .rise:nth-child(2) {
+      animation-delay: 60ms;
+    }
+    .rise:nth-child(3) {
+      animation-delay: 120ms;
+    }
+    .rise:nth-child(4) {
+      animation-delay: 180ms;
+    }
+    .rise:nth-child(5) {
+      animation-delay: 220ms;
+    }
+    .visual.rise {
+      animation-delay: 260ms;
+      animation-duration: 900ms;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

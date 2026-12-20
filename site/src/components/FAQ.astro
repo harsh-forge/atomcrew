@@ -1,0 +1,100 @@
+---
+/** Frequently asked questions as native disclosure widgets (keyboard and screen-reader friendly, no script). */
+import SectionHeading from './SectionHeading.astro'
+import { FAQ as ENTRIES, type FaqEntry } from '../data/faq'
+import { withBase } from '../lib/paths'
+
+interface Props {
+  entries?: readonly FaqEntry[]
+}
+
+const { entries = ENTRIES } = Astro.props
+---
+
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="container inner">
+    <SectionHeading id="faq-title" label="FAQ" title="Questions, answered" />
+    <div class="list">
+      {
+        entries.map((entry) => (
+          <details>
+            <summary>{entry.question}</summary>
+            <div class="answer">
+              <p>{entry.answer}</p>
+              {entry.more && <a href={withBase(`/docs/${entry.more}`)}>Read more</a>}
+            </div>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .list {
+    border-top: 1px solid var(--line);
+  }
+  details {
+    border-bottom: 1px solid var(--line);
+  }
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.35rem 0.25rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: 550;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary::after {
+    content: '+';
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--line-strong);
+    border-radius: 50%;
+    color: var(--accent-text);
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    transition: transform var(--duration) var(--ease-out);
+  }
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+  summary:hover {
+    color: var(--accent-text);
+  }
+  .answer {
+    display: grid;
+    gap: 0.6rem;
+    padding: 0 3rem 1.5rem 0.25rem;
+    color: var(--fg-muted);
+  }
+  .answer a {
+    justify-self: start;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 56rem) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .answer {
+      padding-right: 0.25rem;
+    }
+  }
+</style>

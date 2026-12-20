@@ -1,0 +1,187 @@
+---
+/** Per-OS downloads, filled live from GitHub Releases by scripts/download.ts; the visitor's OS is highlighted.
+ *  Server-rendered fallback: each card links to the Releases page. */
+import SectionHeading from './SectionHeading.astro'
+import { RELEASES_URL } from '../config'
+import { FIRST_LAUNCH_NOTES, PLATFORMS } from '../data/platforms'
+import { withBase } from '../lib/paths'
+
+/** `code` spans in a note: `like this`. */
+const parts = (text: string) => text.split('`').map((part, index) => ({ part, code: index % 2 === 1 }))
+---
+
+<section class="section download" id="download" aria-labelledby="download-title">
+  <div class="container">
+    <SectionHeading id="download-title" label="Download" title="Get it for your computer" align="center">
+      Free and open source. The app checks for updates on its own and installs only signed ones.
+    </SectionHeading>
+    <p class="status" data-release-status aria-live="polite">Loading the latest release from GitHub.</p>
+    <div class="grid">
+      {
+        PLATFORMS.map((platform) => (
+          <article class="os glass" data-platform={platform.id} aria-labelledby={`os-${platform.id}`}>
+            <div class="os-head">
+              <h3 id={`os-${platform.id}`}>{platform.name}</h3>
+              <span class="hud-label badge" data-mine hidden>
+                Your OS
+              </span>
+            </div>
+            <p class="summary">{platform.summary}</p>
+            <div class="files" data-files>
+              <a class="file" href={RELEASES_URL}>
+                <span>Get it on GitHub Releases</span>
+              </a>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+    <details class="help">
+      <summary>First launch shows a warning?</summary>
+      <div class="help-body">
+        <p>The installers are not code-signed yet, so the system warns once.</p>
+        <dl>
+          {
+            FIRST_LAUNCH_NOTES.map((note) => (
+              <div>
+                <dt>{note.platform}</dt>
+                <dd>{parts(note.text).map(({ part, code }) => (code ? <code>{part}</code> : part))}</dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p><a href={withBase('/docs/getting-started/install/')}>Full install guide</a></p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<script>
+  import '../scripts/download'
+</script>
+
+<style>
+  .status {
+    margin: -1.5rem auto 2rem;
+    text-align: center;
+    color: var(--fg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+  .os {
+    display: grid;
+    grid-template-rows: auto auto 1fr;
+    gap: 0.75rem;
+    padding: 1.75rem;
+  }
+  .os.mine::before {
+    opacity: 1;
+  }
+  .os.mine {
+    box-shadow:
+      var(--glass-shadow),
+      0 0 40px rgb(34 211 238 / 0.14);
+  }
+  .os-head {
+    min-height: 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  h3 {
+    font-size: 1.5rem;
+  }
+  .badge {
+    padding: 0.3rem 0.55rem;
+    border: 1px solid rgb(34 211 238 / 0.45);
+    border-radius: 6px;
+    font-size: 0.6875rem;
+  }
+  .summary {
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+  }
+  .files {
+    display: grid;
+    gap: 0.6rem;
+    align-content: end;
+    margin-top: 0.75rem;
+  }
+  .files :global(.file) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid rgb(75 220 255 / 0.3);
+    border-radius: 12px;
+    background: rgb(35 206 255 / 0.05);
+    color: var(--fg);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    transition:
+      border-color var(--duration) var(--ease-out),
+      background-color var(--duration) var(--ease-out);
+  }
+  .files :global(.file:hover) {
+    border-color: rgb(75 220 255 / 0.7);
+    background: rgb(35 206 255 / 0.12);
+  }
+  .files :global(.file--primary) {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-fg);
+  }
+  .files :global(.file--primary:hover) {
+    background: var(--accent-text);
+  }
+  .files :global(.size) {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.75;
+  }
+  .help {
+    max-width: 46rem;
+    margin: 2.5rem auto 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: rgb(10 16 32 / 0.6);
+  }
+  .help summary {
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .help-body {
+    display: grid;
+    gap: 1rem;
+    padding: 0 1.25rem 1.25rem;
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+  }
+  .help dl {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+  .help dt {
+    color: var(--fg);
+    font-weight: 650;
+  }
+  .help dd {
+    margin: 0.15rem 0 0;
+  }
+  @media (max-width: 56rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

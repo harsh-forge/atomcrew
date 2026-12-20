@@ -81,13 +81,13 @@ PLACES: tuple[Place, ...] = (
     Place("apps/desktop/src-tauri/tauri.updater.conf.json", REPO_URL, "update feed URL (installed apps keep the old one; GitHub redirects it)"),
     Place("frontend/src/env.ts", REPO_URL, "install link default"),
     Place("frontend/.env.example", REPO_URL, "install link (repository), product name (rename)"),
-    Place("site/app.js", REPO_URL, "`REPO`: the releases the download page lists"),
+    Place("site/src/config.ts", REPO_URL,
+          "`REPO`: releases, source links and the Pages base path (the site reads the name from shared/brand)"),
     # prose
     Place(".github/ISSUE_TEMPLATE/bug_report.yml", PROSE, "questions and placeholders"),
     Place("backend/scripts/migrate_token.py", PROSE, "help text"),
     Place("frontend/src/components/insights/UsageSection.tsx", PROSE, "comment"),
     Place("apps/desktop/src/app/scenes/themes.ts", PROSE, "comment"),
-    Place("site/index.html", PROSE, "download page: title, headings, help text, icon alt"),
     Place("backend/scripts/brand_places.py", PROSE, "this inventory"),
 )
 

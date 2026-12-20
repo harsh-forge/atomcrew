@@ -3,8 +3,9 @@
     python scripts/brand_icons.py
 
 Writes apps/desktop/src-tauri/icons/* (through `tauri icon`: Windows .ico, macOS .icns, Linux and Store PNGs),
-frontend/public/favicon.svg, site/icon.png (256 px) and site/favicon.png (32 px). Needs `pnpm install` once.
-Commit the changed files; nothing else reads the SVG at build time except the two web apps' imports.
+frontend/public/favicon.svg, site/public/icon.png (256 px) and site/public/favicon.png (32 px).
+Needs `pnpm install` once. Commit the changed files; nothing else reads the SVG at build time except the web apps'
+imports.
 """
 from __future__ import annotations
 
@@ -20,8 +21,8 @@ TAURI_ICONS = ROOT / "apps" / "desktop" / "src-tauri" / "icons"
 
 # (made by `tauri icon`, copied to) - the site uses the same pixels as the desktop app.
 SITE_COPIES = (
-    (TAURI_ICONS / "128x128@2x.png", ROOT / "site" / "icon.png"),
-    (TAURI_ICONS / "32x32.png", ROOT / "site" / "favicon.png"),
+    (TAURI_ICONS / "128x128@2x.png", ROOT / "site" / "public" / "icon.png"),
+    (TAURI_ICONS / "32x32.png", ROOT / "site" / "public" / "favicon.png"),
 )
 FAVICON_SVG = ROOT / "frontend" / "public" / "favicon.svg"
 

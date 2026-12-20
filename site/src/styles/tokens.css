@@ -1,0 +1,40 @@
+/*
+ * Design tokens for the site and the docs, taken from the desktop app's identity layer
+ * (apps/desktop/src/theme/desktop.css, D-42): dark only, cyan core energy, violet depth, clear glass.
+ * Contrast on --surface: fg 16:1, fg-muted 7.4:1, fg-subtle 5.1:1, accent-text 11:1.
+ */
+:root {
+  color-scheme: dark;
+
+  --canvas: #05070d;
+  --surface: #0a1020;
+  --subtle: #111a2e;
+  --line: #1a2740;
+  --line-strong: #263858;
+  --fg: #e6f1ff;
+  --fg-muted: #93a4bf;
+  --fg-subtle: #7888a5;
+  --accent: #22d3ee;
+  --accent-text: #67e8f9;
+  --accent-fg: #03141a;
+  --accent-2: #8b5cf6;
+  --success: #22c55e;
+  --warning: #fbbf24;
+  --danger: #f87171;
+
+  --font-body: 'Manrope Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Space Grotesk Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Code', Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius: 14px;
+  --radius-lg: 20px;
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration: 180ms;
+
+  /* The glass edge: a masked 1 px ring, cyan into violet (same stops as the app's .glass-panel). */
+  --edge: linear-gradient(135deg, #58e4ff, #2f7fc08c 24%, #34508a73 55%, #7d55e6b3 80%, #c77dff);
+  --glass-fill: linear-gradient(150deg, rgb(10 24 52 / 0.62), rgb(5 11 28 / 0.74) 55%, rgb(20 14 52 / 0.62));
+  --glass-shadow: 0 10px 30px rgb(0 3 14 / 0.45), inset 0 1px 0 rgb(190 238 255 / 0.1);
+}

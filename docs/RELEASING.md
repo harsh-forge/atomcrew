@@ -7,9 +7,9 @@ How a new version gets from the repo to the download site. One command bumps the
 | What | Where |
 |---|---|
 | Installers (Windows, macOS, Ubuntu) | GitHub Releases of this repo, **only the newest two versions** (current + previous) |
-| Download site | `site/` → GitHub Pages: https://harsh-forge.github.io/atomcrew/ |
+| Website + docs | `site/` (Astro + Starlight) → GitHub Pages: https://harsh-forge.github.io/atomcrew/ |
 | Build + publish + clean-up | `.github/workflows/release.yml` (runs on a pushed tag `v*`) |
-| Site deploy | `.github/workflows/pages.yml` (runs when `site/` changes) |
+| Site deploy | `.github/workflows/pages.yml` (runs when `site/`, `packages/shared/` or the lockfile changes) |
 | Version bump | `scripts/bump_version.py` |
 
 Releases, not Actions artifacts: artifacts expire after at most 90 days and need a GitHub sign-in to download, so a
@@ -65,12 +65,24 @@ git tag -d v0.2.0                              # the local tag, if still there
 # fix, commit, push, then tag and push again
 ```
 
-## The download site
+## The website
 
-Static files in `site/`, in the app's look (tokens from `apps/desktop/src/theme/desktop.css`). `site/app.js` reads
-the newest two published releases from the GitHub API in the browser, so a release needs no site redeploy. It groups
-files by OS, highlights the visitor's OS and points the main button at its installer. Change the repository in the
-`REPO` constant there (and in `release.yml`'s users of `$GITHUB_REPOSITORY`, which follow automatically) after a rename.
+`site/` is a pnpm workspace member: an Astro landing page (`src/pages/index.astro`, one component per section in
+`src/components/`, the copy in `src/data/*.ts`) and the user docs in Starlight (`src/content/docs/docs/*.md`, sidebar in
+`src/data/sidebar.ts`), static output only, in the app's look (tokens from `apps/desktop/src/theme/desktop.css` in
+`src/styles/tokens.css`; fonts and logo from the same packages). Screenshots are PNGs in `src/assets/screenshots/`
+(1440 x 900), served as AVIF / WebP at several widths by `astro:assets`. The download section reads the newest two
+published releases from the GitHub API in the browser (`src/scripts/download.ts`), so a release needs no site
+redeploy; it groups files by OS, highlights the visitor's OS and points the hero button at its installer. Without
+script or GitHub it links to the Releases page. The repository is the `REPO` constant in `src/config.ts` (the base
+path follows from it); the product name comes from `shared/brand`.
+
+```bash
+pnpm --filter site dev       # http://localhost:4321/atomcrew/
+pnpm --filter site build     # site/dist, what pages.yml uploads
+```
+
+Docs links between pages are relative (`../using/approvals/`) because the site lives under the `/atomcrew/` base path.
 
 One-time set-up, already done: Pages source "GitHub Actions"; the `github-pages` environment allows deploys from
 `build/desktop-v1` and `main`.
