@@ -1,11 +1,10 @@
 //! Restart policy (SPEC-P1.3): wait 1 s, 2 s, 4 s … up to 30 s between attempts; give up after
-//! `MAX_FAILURES` failures within `WINDOW`, so a backend that can't start doesn't spin forever.
+//! five consecutive failures so even repeated startup timeouts reach the Retry button.
 
-use std::collections::VecDeque;
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-pub const MAX_FAILURES: usize = 5;
-pub const WINDOW: Duration = Duration::from_secs(120);
+const MAX_FAILURES: u32 = 5;
+const STABLE_UPTIME: Duration = Duration::from_secs(120);
 const FIRST_DELAY: Duration = Duration::from_secs(1);
 const MAX_DELAY: Duration = Duration::from_secs(30);
 
@@ -17,24 +16,25 @@ pub enum Decision {
 
 #[derive(Default)]
 pub struct Backoff {
-    failures: VecDeque<Instant>,
+    failures: u32,
 }
 
 impl Backoff {
-    pub fn record_failure(&mut self, now: Instant) -> Decision {
-        self.failures.push_back(now);
-        while self.failures.front().is_some_and(|first| now.duration_since(*first) > WINDOW) {
-            self.failures.pop_front();
-        }
-        let attempt = self.failures.len() as u32;
-        if self.failures.len() >= MAX_FAILURES {
+    pub fn record_failure(&mut self) -> Decision {
+        self.failures += 1;
+        if self.failures >= MAX_FAILURES {
             return Decision::GiveUp;
         }
-        Decision::Retry { attempt, delay: delay_for(attempt) }
+        Decision::Retry {
+            attempt: self.failures,
+            delay: delay_for(self.failures),
+        }
     }
 
-    pub fn reset(&mut self) {
-        self.failures.clear();
+    pub fn record_uptime(&mut self, uptime: Duration) {
+        if uptime >= STABLE_UPTIME {
+            self.failures = 0;
+        }
     }
 }
 
@@ -54,26 +54,39 @@ mod tests {
     }
 
     #[test]
-    fn gives_up_after_five_failures_in_the_window() {
-        let start = Instant::now();
+    fn gives_up_after_five_consecutive_failures() {
         let mut backoff = Backoff::default();
-        for i in 1..MAX_FAILURES as u32 {
+        for attempt in 1..MAX_FAILURES {
             assert_eq!(
-                backoff.record_failure(start + Duration::from_secs(i as u64)),
-                Decision::Retry { attempt: i, delay: delay_for(i) }
+                backoff.record_failure(),
+                Decision::Retry {
+                    attempt,
+                    delay: delay_for(attempt)
+                }
             );
         }
-        assert_eq!(backoff.record_failure(start + Duration::from_secs(10)), Decision::GiveUp);
+        assert_eq!(backoff.record_failure(), Decision::GiveUp);
     }
 
     #[test]
-    fn old_failures_fall_out_of_the_window() {
-        let start = Instant::now();
+    fn only_a_stable_run_resets_failures() {
         let mut backoff = Backoff::default();
-        for i in 0..4 {
-            backoff.record_failure(start + Duration::from_secs(i));
-        }
-        let later = start + WINDOW + Duration::from_secs(10);
-        assert_eq!(backoff.record_failure(later), Decision::Retry { attempt: 1, delay: delay_for(1) });
+        backoff.record_failure();
+        backoff.record_uptime(Duration::from_secs(5));
+        assert_eq!(
+            backoff.record_failure(),
+            Decision::Retry {
+                attempt: 2,
+                delay: delay_for(2)
+            }
+        );
+        backoff.record_uptime(STABLE_UPTIME);
+        assert_eq!(
+            backoff.record_failure(),
+            Decision::Retry {
+                attempt: 1,
+                delay: delay_for(1)
+            }
+        );
     }
 }

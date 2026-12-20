@@ -4,7 +4,7 @@ import { type FormEvent, useState } from 'react'
 
 import { Section } from '../../components/Section'
 import { cx, ui } from '../../components/ui'
-import { PROVIDERS } from './providers'
+import { GROQ_KEY_PLACEHOLDER, PROVIDERS } from './providers'
 import { useProviderKey } from './queries'
 
 const STATUS: Record<KeyStatus, { label: string; icon: LucideIcon }> = {
@@ -69,7 +69,7 @@ function KeyRow({ id, name, hint, status, onRestartNeeded }: RowProps) {
           type="password"
           autoComplete="off"
           aria-label={`${name} API key`}
-          placeholder={status === 'set' ? 'Paste a new key to replace it' : 'Paste your key'}
+          placeholder={status === 'set' ? 'Paste a new key to replace it' : id === 'groq' ? GROQ_KEY_PLACEHOLDER : 'Paste your key'}
           className={ui.input}
           value={value}
           onChange={(e) => setValue(e.target.value)}

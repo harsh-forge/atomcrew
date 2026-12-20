@@ -17,11 +17,12 @@ shell exposes typed IPC for the existing and future settings UI.
 1. User presses `Ctrl+Shift+Space` anywhere → the main window toggles visible/hidden and
    is focused when shown. If registration fails, the app remains usable and logs the reason.
 2. User closes the main window → the close event is prevented and the window hides while
-   the sidecar remains running. User chooses **Show AtomCrew** in the tray → it is shown and focused.
+   the sidecar remains running. User chooses **Show AtomCrew** in the tray or opens AtomCrew again → the existing
+   window is shown and focused. The single-instance plugin prevents a second backend from starting.
 3. User chooses **Launch at login** in the tray or invokes `set_autostart` → the native
    autostart entry is enabled/disabled and the checkmark reflects the resulting state. OS/plugin errors return a
    friendly IPC error; they never terminate the shell.
-4. User chooses **Quit** → the normal app exit runs and P1.3 stops the sidecar.
+4. User chooses **Quit** → the shell waits asynchronously for the backend to stop, then exits.
 
 ## CRUD matrix
 
@@ -50,13 +51,14 @@ entry; shortcut registration is process-local. No migration.
 - `shortcut.rs` owns registration and replacement, delegating visibility to an injected window helper.
 - `tray.rs` builds the menu and handles its IDs. It delegates visibility and autostart actions to small helpers.
 - `lib.rs` wires plugins, setup, window-close interception, and commands only.
-- Uses Tauri plugins `tauri-plugin-global-shortcut` 2.4.1 and `tauri-plugin-autostart` 2.7.0 (MIT OR Apache-2.0).
+- Uses Tauri's global shortcut, autostart, and single-instance plugins (MIT OR Apache-2.0).
+  The single-instance plugin is registered first and restores the existing main window on an interactive launch.
   Tray design adapts OpenJarvis `frontend/src-tauri/src/lib.rs:3398–3458` (Apache-2.0); no source is copied.
 
 ## Concurrency, caching, performance
 
-Tray and shortcut callbacks do only window/plugin calls. No blocking work, cache, or background task;
-the platform handles registration and autostart persistence. Startup must not fail if a shortcut is unavailable.
+Tray and shortcut callbacks perform window and plugin calls. Quit delegates shutdown to the async runtime.
+The platform handles registration and autostart persistence. Startup must not fail if a shortcut is unavailable.
 
 ## Security and privacy
 

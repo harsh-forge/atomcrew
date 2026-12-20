@@ -6,6 +6,7 @@ even if stopping fails. Log lines are the extension's own stderr tail, kept in m
 """
 from __future__ import annotations
 
+import logging
 from collections.abc import Awaitable
 from typing import Any
 
@@ -19,11 +20,12 @@ from app.extensions.host import ExtensionDisabled, ExtensionHost
 from app.extensions.installer import Approval, ExtensionInstaller, InstallError, InstallErrorKind, default_installer
 from app.extensions.manifest import Permission
 from app.extensions.permissions import MAX_SECRET_LENGTH, KeychainUnavailable, UndeclaredSecret
-from app.extensions.registry import RegistryError
+from app.extensions.registry import RegistryError, RegistryHttpError
 from app.extensions.supervisor import UnknownExtension
 from app.extensions.views import ExtensionView, problem_dict, registry_entry_dict
 from app.routers.settings import desktop_only, get_platform
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/extensions", tags=["Extensions"], dependencies=[Depends(desktop_only)])
 
 OFF_REASON = "Extensions are turned off (EXTENSIONS_ENABLED=false)."
@@ -165,7 +167,17 @@ async def registry(request: Request, refresh: bool = False, user: CurrentUser = 
     try:
         index = await installer.registry.index(refresh=refresh)
     except RegistryError as e:
-        return {"available": False, "reason": f"The extension registry is unavailable: {e}", "entries": []}
+        logger.info("Could not read extension catalog: %s", e)
+        missing_official_index = (
+            isinstance(e, RegistryHttpError)
+            and e.status_code == 404
+            and config.EXTENSIONS_REGISTRY_URL == config.DEFAULT_EXTENSIONS_REGISTRY_URL
+        )
+        reason = (
+            "The public extension catalog has not been published yet. Built-in extensions are ready to use."
+            if missing_official_index else "Could not load the extension catalog. Try again in a moment."
+        )
+        return {"available": False, "reason": reason, "entries": []}
     return {"available": True, "reason": None,
             "entries": [registry_entry_dict(entry, host.installed(entry.id)) for entry in index.entries]}
 

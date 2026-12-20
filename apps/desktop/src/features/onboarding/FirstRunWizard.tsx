@@ -4,6 +4,7 @@ import { BRAND } from 'shared/brand'
 import { cx, ui } from '../../components/ui'
 import { restartBackend } from '../../lib/tauri'
 import { FolderList } from '../settings/FolderList'
+import { GROQ_KEY_PLACEHOLDER } from '../settings/providers'
 import { useCompleteFirstRun, useProviderKey, useUpdateSettings } from '../settings/queries'
 
 type Step = 'key' | 'folders' | 'done'
@@ -52,14 +53,14 @@ export function FirstRunWizard({ restart = restartBackend }: Props) {
           <>
             <h1 className="font-display text-xl font-semibold">Welcome to {BRAND.name}</h1>
             <p className="text-sm text-fg-muted">
-              Paste a Groq API key to chat with the assistant. It is kept in the keychain of this computer. Without a
-              key, AI spending, health and file search still work.
+              Paste your own Groq API key to chat. You can create one at console.groq.com/keys. Your key is saved in
+              this computer’s keychain. You can skip this and use file search, health and spending reports.
             </p>
             <input
               type="password"
               autoComplete="off"
               aria-label="Groq API key"
-              placeholder="gsk_…"
+              placeholder={GROQ_KEY_PLACEHOLDER}
               className={ui.input}
               value={key}
               onChange={(e) => setKey(e.target.value)}
@@ -100,7 +101,7 @@ export function FirstRunWizard({ restart = restartBackend }: Props) {
             <h1 className="font-display text-xl font-semibold">All set</h1>
             <p className="text-sm text-fg-muted">
               {keySaved
-                ? 'The assistant restarts once to load your key (about 5 seconds).'
+                ? 'The assistant will restart to load your key.'
                 : 'Add an AI key any time in Settings to start chatting.'}
             </p>
             <button type="button" className={cx(ui.button, ui.primary, 'self-start')} disabled={finish.isPending} onClick={complete}>

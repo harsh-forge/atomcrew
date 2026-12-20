@@ -49,7 +49,7 @@ def test_apply_prepares_storage_and_secrets(tmp_path, memory_keyring):
     platform.config_file().parent.mkdir(parents=True)
     platform.config_file().write_text('groq_model = "from-toml"\ncors_origins = "tauri://localhost"\n', encoding="utf-8")
     platform.set_secret("groq_api_key", "gsk_from_keychain")
-    env = {"CORS_ORIGINS": "http://env-wins"}
+    env = {"CORS_ORIGINS": "http://env-wins", "GROQ_API_KEY": "inherited-test-key"}
 
     desktop.apply(env, platform)
     assert env["DATABASE_URL"] == f"sqlite:///{(tmp_path / '.agentos' / 'data' / 'atomcrew.db').as_posix()}"
@@ -64,6 +64,12 @@ def test_apply_prepares_storage_and_secrets(tmp_path, memory_keyring):
     desktop.apply(again, platform)
     assert again["JWT_SECRET_KEY"] == env["JWT_SECRET_KEY"] and again["ENCRYPTION_KEY"] == env["ENCRYPTION_KEY"]
     assert memory_keyring.store == stored  # ... and reused, not regenerated
+
+
+def test_desktop_ignores_inherited_groq_key_when_no_key_has_been_saved(tmp_path, memory_keyring):
+    env = {"GROQ_API_KEY": "inherited-test-key"}
+    desktop.apply(env, TmpPlatform(tmp_path))
+    assert "GROQ_API_KEY" not in env
 
 
 def test_apply_preserves_explicit_upload_directory(tmp_path, memory_keyring):

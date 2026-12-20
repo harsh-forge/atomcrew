@@ -1,13 +1,15 @@
 """Loads a user's Google OAuth credentials from `token_store()` (SPEC-P5.1: keychain on desktop, user_tokens on a server)."""
+from __future__ import annotations
+
 import json
 import os
-
-from google.auth.transport.requests import Request
-from google.oauth2.credentials import Credentials
-from googleapiclient.discovery import build
+from typing import TYPE_CHECKING
 
 from app.core import config
 from app.core.google_tokens import TokenStoreUnavailable, token_store
+
+if TYPE_CHECKING:
+    from google.oauth2.credentials import Credentials
 
 # Only for local development: lets `local_test_user` use a token.json made by scripts/generate_token.py.
 LOCAL_TEST_USER = "local_test_user"
@@ -18,6 +20,9 @@ class GoogleNotConnected(Exception):
 
 
 def get_credentials(user_id: str) -> Credentials:
+    from google.auth.transport.requests import Request
+    from google.oauth2.credentials import Credentials
+
     store = token_store()
     try:
         info = store.load(user_id)
@@ -48,11 +53,18 @@ def get_credentials(user_id: str) -> Credentials:
 
 
 def gmail_service(user_id: str):
-    return build("gmail", "v1", credentials=get_credentials(user_id), cache_discovery=False)
+    return _service(user_id, "gmail", "v1")
 
 
 def calendar_service(user_id: str):
-    return build("calendar", "v3", credentials=get_credentials(user_id), cache_discovery=False)
+    return _service(user_id, "calendar", "v3")
+
+
+def _service(user_id: str, name: str, version: str):
+    credentials = get_credentials(user_id)
+    from googleapiclient.discovery import build
+
+    return build(name, version, credentials=credentials, cache_discovery=False)
 
 
 def is_connected(user_id: str) -> bool:

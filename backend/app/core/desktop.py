@@ -26,7 +26,7 @@ logger = logging.getLogger(__name__)
 
 LOCAL_USER_EMAIL = "local@agentos.desktop"  # stored identity: never derived from brand.py (D-31)
 LOCAL_TOKEN_SECRET = "local_token"
-# environment variable -> keychain entry (looked up only when the variable is not set)
+# environment variable -> keychain entry (used as a fallback except for Groq)
 KEYCHAIN_SECRETS = {"GROQ_API_KEY": "groq_api_key", "TAVILY_API_KEY": "tavily_api_key",
                     "OPENAI_API_KEY": "openai_api_key", "ANTHROPIC_API_KEY": "anthropic_api_key",
                     "GOOGLE_CLIENT_SECRET": "google_client_secret"}  # Desktop app OAuth client (SPEC-P5.1b)
@@ -109,6 +109,8 @@ def apply(environ: MutableMapping[str, str] | None = None, platform=None,
         if zone:
             environ["DEFAULT_TIMEZONE"] = zone
 
+    # Desktop Groq usage belongs to the person who supplied a key in Settings or via the CLI.
+    environ.pop("GROQ_API_KEY", None)
     for env_name, secret_name in KEYCHAIN_SECRETS.items():
         if not environ.get(env_name):
             value = platform.get_secret(secret_name)

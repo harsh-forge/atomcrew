@@ -130,6 +130,19 @@ uploads and settings; close to the tray, restore and quit; relaunch and check se
 program files are removed while the user data directory is retained; uninstall again with "Delete the application
 data" ticked and verify the data is gone (SPEC-P7.2b). Do not use valuable data for a smoke test.
 
+Closing the window keeps AtomCrew in the tray. Opening AtomCrew again restores the existing window and reuses its
+backend. Tray **Quit** waits for backend shutdown before exiting. A later launch starts one fresh backend.
+
+The desktop window opens while the backend starts. The backend runs the local database, chat and approval engine,
+extension host, search, and integrations. The launcher waits for the private handshake and an HTTP readiness probe.
+Chat displays the most recent failure while the launcher retries and offers Retry after five consecutive failures.
+During first run and in Settings, users can save their own Groq key in the OS keychain.
+
+The next startup measurement should compare the first and second launch of the same installer and record time to
+handshake and time from handshake to health separately. If health is the slower stage, measure database setup,
+graph construction, and background-service startup before moving any of that work off the readiness path. If the
+handshake is the slower stage, profile the frozen runtime’s bootstrap and Windows file scanning.
+
 The release build ships the backend frozen with PyInstaller as a **one-dir** build (SPEC-P1.4, D-44): the folder
 `atomcrewd/` (`atomcrewd.exe` + `_internal/`) is installed next to the shell, and `bundled_sidecar()` finds
 `<shell folder>/atomcrewd/atomcrewd.exe`. Debug builds keep running the repo's backend.

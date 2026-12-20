@@ -19,8 +19,10 @@ logger = logging.getLogger(__name__)
 def _mode() -> str:
     # <ENV_PREFIX>_MODE (D-31); legacy prefixes after a rename still work. The mode alone may come from .env.
     names = brand.env_names("MODE")
-    dotenv = dotenv_values()
-    value = next((os.getenv(n) for n in names if os.getenv(n)), None) or next((dotenv[n] for n in names if dotenv.get(n)), None)
+    value = next((os.getenv(name) for name in names if os.getenv(name)), None)
+    if not value:
+        dotenv = dotenv_values()
+        value = next((dotenv[name] for name in names if dotenv.get(name)), None)
     return (value or "server").strip().lower()
 
 
@@ -158,9 +160,10 @@ SCHEDULER_ENABLED = _bool("SCHEDULER_ENABLED", DESKTOP)
 # local tools must never run for another user on a server, so server mode ignores this setting (SPEC-P2.3).
 EXTENSIONS_ENABLED = DESKTOP and _bool("EXTENSIONS_ENABLED", True)
 # Where the extension registry's index.json lives (SPEC-P3.3). https only; releases verify against shipped keys.
-EXTENSIONS_REGISTRY_URL = os.getenv(
-    "EXTENSIONS_REGISTRY_URL",
-    f"https://raw.githubusercontent.com/harsh-forge/{brand.NAME}-extensions/main/index.json")  # D-61
+DEFAULT_EXTENSIONS_REGISTRY_URL = (
+    f"https://raw.githubusercontent.com/harsh-forge/{brand.NAME}-extensions/main/index.json"  # D-61
+)
+EXTENSIONS_REGISTRY_URL = os.getenv("EXTENSIONS_REGISTRY_URL", DEFAULT_EXTENSIONS_REGISTRY_URL)
 # The port this backend listens on; `atomcrew serve` sets it from --port. Extensions call the host API there (SPEC-P5.4b).
 PORT = int(os.getenv("PORT", "10000"))
 

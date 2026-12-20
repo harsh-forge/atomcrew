@@ -501,4 +501,25 @@ def test_api_reports_an_unreachable_registry_without_failing(api, monkeypatch):
 
     monkeypatch.setattr(registry, "get", broken)
     body = http.get("/api/v1/extensions/registry?refresh=true", headers=AUTH).json()
-    assert body["available"] is False and "ConnectError" in body["reason"] and body["entries"] == []
+    assert body["available"] is False and "Try again" in body["reason"] and body["entries"] == []
+
+
+
+def test_api_explains_missing_official_catalog_and_keeps_installed_extensions(api, monkeypatch):
+    import httpx
+
+    http, _, *_ = api
+    real_client = httpx.AsyncClient
+    transport = httpx.MockTransport(lambda request: httpx.Response(404))
+    monkeypatch.setattr(httpx, "AsyncClient", lambda **kwargs: real_client(transport=transport, **kwargs))
+    http.app.dependency_overrides.pop(extensions_router.get_installer)
+    try:
+        body = http.get("/api/v1/extensions/registry", headers=AUTH).json()
+        assert body == {
+            "available": False,
+            "reason": "The public extension catalog has not been published yet. Built-in extensions are ready to use.",
+            "entries": [],
+        }
+        assert http.get("/api/v1/extensions", headers=AUTH).json()["extensions"]
+    finally:
+        del http.app.state.extension_installer

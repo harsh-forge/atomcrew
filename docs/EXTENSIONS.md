@@ -199,7 +199,9 @@ codes endpoint), `GET /gmail/triage?hours=` (P5.2b, `gmail`), `GET /watches` and
 needed no approval), and the write endpoints check `in_approved_call`. `HostClient.post` sends writes.
 
 ## Registry and install (P3.3, [spec](specs/SPEC-P3.3-extension-registry.md), D-49)
-The registry is the GitHub repo `<name>-extensions`; `EXTENSIONS_REGISTRY_URL` points at its `index.json`:
+The official catalog URL points to `harsh-forge/atomcrew-extensions`. Until the index is published, the Available section
+explains that the catalog is pending and the installed extensions remain accessible. Set `EXTENSIONS_REGISTRY_URL`
+to use a different HTTPS catalog. The index uses this format.
 ```json
 {"format": 1, "extensions": [{"id": "notes", "name": "Notes", "version": "1.0.0", "publisher": "agentos",
   "description": "...", "url": "https://github.com/.../notes-1.0.0.zip", "sha256": "<64 hex>", "signature": "<b64>",
